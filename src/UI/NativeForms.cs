@@ -15,6 +15,22 @@ public static partial class NativeUi
         return button;
     }
 
+    /// <summary>A labeled disclosure for an expandable table row or section.</summary>
+    public static ToggleButton Disclosure(string label, bool expanded, Action<bool> changed)
+    {
+        string Caption(bool open) => (open ? "▾ " : "▸ ") + label;
+        var toggle = new ToggleButton { Content = Caption(expanded), IsChecked = expanded,
+            HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(5, 2, 5, 2) };
+        void SetExpanded(bool open)
+        {
+            toggle.Content = Caption(open);
+            changed(open);
+        }
+        toggle.Checked += (_, _) => SetExpanded(true);
+        toggle.Unchecked += (_, _) => SetExpanded(false);
+        return toggle;
+    }
+
     // The caller owns limits and availability, as with native damage-control teams.
     public static Panel Stepper(TextBlock value, ButtonBase decrease, ButtonBase increase, bool compact = false)
     {
