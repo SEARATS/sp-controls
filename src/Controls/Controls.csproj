@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>0.3.0</Version>
+    <Version>0.3.1</Version>
     <Title>Controls &amp; Settings</Title>
     <Description>Native Sea Power UI controls and shared mod settings pages.</Description>
     <RepositoryUrl>https://github.com/SEARATS/sp-controls</RepositoryUrl>
