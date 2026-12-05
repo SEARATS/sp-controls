@@ -1,5 +1,9 @@
 # Controls & Settings change notes
 
+## 0.3.2 unreleased
+
+- Added a labeled disclosure toggle for expandable table rows and sections in SP.Controls.UI 0.2.1.
+
 ## 0.3.1 unreleased
 
 - The runtime DLL embeds generated bindings for the Options constructor and
