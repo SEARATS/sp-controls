@@ -15,12 +15,19 @@ public static partial class NativeUi
         return button;
     }
 
+    private static readonly Lazy<ControlTemplate> DisclosureFace = new(() => FromXaml<ControlTemplate>("""
+        <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" TargetType="ToggleButton">
+          <Border Background="Transparent" Padding="0,0">
+            <TextBlock Text="{TemplateBinding Content}" Foreground="#E4E6E8" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+        """));
+
     /// <summary>A labeled disclosure for an expandable table row or section.</summary>
     public static ToggleButton Disclosure(string label, bool expanded, Action<bool> changed)
     {
         string Caption(bool open) => (open ? "▾ " : "▸ ") + label;
-        var toggle = new ToggleButton { Content = Caption(expanded), IsChecked = expanded,
-            HorizontalContentAlignment = HorizontalAlignment.Left, Padding = new Thickness(5, 2, 5, 2) };
+        var toggle = new ToggleButton { Content = Caption(expanded), IsChecked = expanded, Template = DisclosureFace.Value };
         void SetExpanded(bool open)
         {
             toggle.Content = Caption(open);
@@ -29,6 +36,26 @@ public static partial class NativeUi
         toggle.Checked += (_, _) => SetExpanded(true);
         toggle.Unchecked += (_, _) => SetExpanded(false);
         return toggle;
+    }
+
+    /// <summary>Let a click anywhere on a disclosure row toggle it. Other rows keep native selection.</summary>
+    public static void EnableRowDisclosure<T>(ListView table, Func<T, ToggleButton?> disclosure)
+    {
+        table.PreviewMouseDown += (_, args) =>
+        {
+            if (args.ChangedButton != MouseButton.Left) return;
+            var target = args.Source as DependencyObject;
+            while (target != null && target is not ListViewItem)
+            {
+                if (target is ButtonBase || target == table) return;
+                target = VisualTreeHelper.GetParent(target);
+            }
+            if (target is ListViewItem { Content: T row } && disclosure(row) is { IsEnabled: true } toggle)
+            {
+                args.Handled = true;
+                toggle.IsChecked = toggle.IsChecked != true;
+            }
+        };
     }
 
     // The caller owns limits and availability, as with native damage-control teams.

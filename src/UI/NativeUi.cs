@@ -81,6 +81,40 @@ public static partial class NativeUi
     public static GridViewColumn TextColumn(string header, string property, float width) =>
         Column(header, width, $"<TextBlock Text=\"{{Binding {SecurityElement.Escape(property)}}}\" Foreground=\"{TextColor}\" Margin=\"4,2\" VerticalAlignment=\"Center\"/>");
 
+    public static GridViewColumn NumericColumn(string header, string property, float width) =>
+        Column(header, width, $"<TextBlock Text=\"{{Binding {SecurityElement.Escape(property)}}}\" Foreground=\"{TextColor}\" TextAlignment=\"Right\" Margin=\"4,2,8,2\" VerticalAlignment=\"Center\"/>");
+
+    /// <summary>Compact inventory-style rows with subtle rules and optional summary shading.</summary>
+    public static void UseLedgerRows(ListView table, string summaryProperty)
+    {
+        table.ItemContainerStyle = FromXaml<Style>($$"""
+            <Style xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="ListViewItem">
+                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="Background" Value="#292C30"/>
+                <Setter Property="Template">
+                    <Setter.Value><ControlTemplate TargetType="ListViewItem">
+                        <Border x:Name="Row" Background="{TemplateBinding Background}" BorderBrush="#3B3E41"
+                                BorderThickness="0,0,0,1" Padding="0,3" MinHeight="25">
+                            <GridViewRowPresenter Content="{TemplateBinding Content}" Columns="{TemplateBinding GridView.ColumnCollection}"
+                                                  VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#393D41"/></Trigger>
+                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="#54403F"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate></Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding {{SecurityElement.Escape(summaryProperty)}}}" Value="True">
+                        <Setter Property="Background" Value="#2E3135"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            """);
+    }
+
     public static GridViewColumn ContentColumn(string header, string property, float width) =>
         Column(header, width, $"<ContentControl Content=\"{{Binding {SecurityElement.Escape(property)}}}\" HorizontalAlignment=\"Left\"/>");
 

@@ -57,7 +57,10 @@ The window uses itself as its initial data context for native window-host comman
 The caller can open and close it directly or use `HostedWindow`.
 
 `CapacityMeters` groups capacity bars with centred values and an action beside the lower rows, matching Flight Deck.
-`Disclosure(label, expanded, changed)` shows a clickable label and caret for expandable rows.
+`Disclosure(label, expanded, changed)` shows a clickable label and caret for expandable rows. Call
+`EnableRowDisclosure(table, getToggle)` to expand from any cell in a summary row.
+`UseLedgerRows(table, summaryProperty)` adds compact, vertically centered rows with
+subtle dividers. Use `NumericColumn` for right-aligned quantities.
 `Labelled` places a label above a control. `Find` searches the native visual tree.
 `ToolbarToggle.Attach` inserts a styled toggle beside an existing native button,
 handling stack, grid-column and margin-positioned toolbars. Its owner attaches
