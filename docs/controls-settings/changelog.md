@@ -2,7 +2,7 @@
 
 ## 0.3.2 unreleased
 
-- Added a labeled disclosure toggle for expandable table rows and sections in SP.Controls.UI 0.2.1.
+- Added a labeled disclosure toggle for expandable rows and sections in SP.Controls.UI 0.2.1. Tables can toggle a summary from any cell, align numeric columns to the right, and center cells within multi-line rows.
 
 ## 0.3.1 unreleased
 
