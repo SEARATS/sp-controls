@@ -8,7 +8,7 @@ and the settings API as one Anchor Chain mod for the Workshop.
 Add the source package to your mod project.
 
 ```xml
-<PackageReference Include="SP.Controls.UI" Version="[0.2.0]" PrivateAssets="all" />
+<PackageReference Include="SP.Controls.UI" Version="[0.2.1]" PrivateAssets="all" />
 ```
 
 Build both packages from the repository root, then register the output folder
@@ -57,6 +57,7 @@ The window uses itself as its initial data context for native window-host comman
 The caller can open and close it directly or use `HostedWindow`.
 
 `CapacityMeters` groups capacity bars with centred values and an action beside the lower rows, matching Flight Deck.
+`Disclosure(label, expanded, changed)` shows a clickable label and caret for expandable rows.
 `Labelled` places a label above a control. `Find` searches the native visual tree.
 `ToolbarToggle.Attach` inserts a styled toggle beside an existing native button,
 handling stack, grid-column and margin-positioned toolbars. Its owner attaches
