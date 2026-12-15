@@ -71,8 +71,6 @@ details>div{padding:6px;border:1px solid #393d40}
 .alt #body .active,.alt #body .ok{background:var(--selected)}
 .alt #body .card{background:var(--card);border-color:var(--line)}
 .alt #body label{color:var(--text)}
-.alt #body .inline label:has(input[type=radio]),.alt input[type=checkbox]:indeterminate{background:var(--check)}
-.alt #body .inline label:has(input:indeterminate){background:var(--check)}
 .alt #body .form{height:50px}
 .alt #body input[type=range]{--bar:var(--text)}
 .alt #body{--meter:var(--selected)}
@@ -164,7 +162,6 @@ html.shot body{overflow:hidden}
 #body .table progress::-webkit-progress-bar{background:#242629}
 .alt #body .table progress::-webkit-progress-value{background:#bf4939}
 .alt #body .table input[type=checkbox]{background:#393d40}
-#browser.alt #body .settings h4{line-height:18px;font-size:16px}
 #body .settings .form>span{width:220px}
 #body .settings .form small{padding-right:3px}
 #body .settings .form .stepping button{margin:0}
@@ -191,3 +188,34 @@ header select{width:auto;min-width:135px}
 header #page{min-width:165px}
 #notice{margin-left:auto}
 #mix{width:140px} #mix[hidden]{display:none} header{overflow-y:hidden}
+
+/* Alternative settings use separate tab, editor, help and footer surfaces. */
+.alt #body .settings{background:var(--canvas);height:calc(100% - 24px);display:flex;flex-direction:column}
+#browser.alt #body .settings .tabbar{margin:0 2px;gap:4px;overflow:auto;scrollbar-width:none;flex:none}
+#browser.alt #body .settings .tabbar button,#browser.alt #body .settings .subtabs button{white-space:nowrap;color:var(--muted);background:#2b3038;border:1px solid var(--line);border-radius:3px 3px 0 0;border-bottom:0;padding:6px 14px;font-size:13px;height:29px}
+#browser.alt #body .settings .tabbar .active{color:var(--text);background:var(--card)}
+.alt #body .settings #entries{flex:1;max-height:none;padding:10px 12px;background:var(--card);border:1px solid var(--line)}
+#browser.alt #body .settings .subtabs{display:flex;gap:4px;margin-bottom:6px}
+#browser.alt #body .settings .subtabs button{border:1px solid var(--line);border-radius:3px;background:var(--card);padding:4px 12px;height:24px;font-size:12px}
+#browser.alt #body .settings .subtabs .active{color:var(--text);background:var(--canvas);border-color:var(--text)}
+#browser.alt #body .settings .tabbar button:hover,#browser.alt #body .settings .subtabs button:hover{border-color:var(--text)}
+.alt #body .settings .edited:before{content:'● ';color:var(--accent)}
+.alt #body .settings h4{margin:12px 0 4px;font-size:11px;line-height:13px}
+#browser.alt #body .settings .form{height:30px;margin-left:12px}
+.alt #body .settings .form:hover{background:#343a42}
+.alt #body .settings .form>span{width:calc(46% + 5px)}
+.alt #body .settings .form small{font-size:11px;padding-right:6px}
+#browser.alt #body .settings .form>button:last-child{width:25px;padding:0;color:var(--muted)}
+.alt #body .settings .bottom{position:static;margin:0!important;flex:none}
+.alt #body .settings #help{height:102px!important;background:#22262c;border-radius:3px;border:1px solid var(--line);padding:10px;margin:8px 0 10px;font-size:13px;color:#c2c7cc;overflow:auto}
+.alt #body .settings .footer{gap:4px;font:12px Arial}
+.alt #body .settings .footer:before{content:none}
+#browser.alt #body .settings .footer input{width:175px;border:1px solid var(--muted);height:34px}
+.alt .settings .legend{margin-left:auto;color:var(--muted);padding-right:10px}
+#browser.alt #body .settings .footer button{height:30px;color:var(--muted);background:#393d40}
+#browser.alt #body .settings .footer .more{color:var(--accent);background:var(--selected)}
+#browser.alt #body .settings .footer button:hover{color:var(--text)}
+#browser.alt #body .settings .stepping span{color:var(--muted)}
+#browser.alt #body .settings .stepping input{text-align:left}
+#browser.alt #body .settings .form:has(.stepping,select){height:36px}
+header{position:sticky;top:0;z-index:1}

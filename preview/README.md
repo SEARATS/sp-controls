@@ -20,6 +20,7 @@ The Alternative palette, settings layout, tab navigation, help and reset interac
 Open [gallery.html](gallery.html) or select **Noesis comparison** in the preview toolbar. The ten reference states cover the eight tabs of the test window, advanced settings and the open popup. The browser rendition uses the same sample labels and initial values. Only the browser side is interactive. Reload to return to the captured state before inspecting differences.
 
 - Game shows the actual CLI capture. Side by side places the browser on the left and the game on the right.
+- Fit scales the gallery to the viewport. Actual pixels accounts for the device pixel ratio. Use 200% to inspect edges and scroll across the frame. Game mode blocks edits to the browser underneath.
 - Overlay blends the capture over the browser. Difference uses RGB difference blending. Black indicates matching pixels at the displayed scale.
 - Reference images are local to `preview/captures/` and ignored by Git. The browser rendition also works without captures.
 

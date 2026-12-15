@@ -59,7 +59,8 @@ foreach ($theme in 'vanilla','alternative') {
   Start-Sleep -Milliseconds 600
   Save-GalleryTabs $theme
   Select-SampleTab 'Settings'
-  Click-Gallery 'Advanced'
+  if ($theme -eq 'alternative') { Click-Gallery 'Show all settings' }
+  else { Click-Gallery 'Advanced' }
   Save-GalleryFrame "$theme-advanced"
   Select-SampleTab 'Native controls'
   Click-Gallery 'Show popup'

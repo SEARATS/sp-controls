@@ -69,6 +69,14 @@ function button(label, fn, cls) {
   b.onclick = fn;
   return b;
 }
+function markEdits() {
+  const dirty = name => catalog[name].some(([key])=>draft[key]!==saved[key]);
+  document.querySelectorAll('[data-pack="Alternative"] .choices button').forEach((b,i)=>{
+    b.classList.toggle('edited',dirty(groups[i]));
+  });
+  const undo = document.querySelector('.revert');
+  if(undo) undo.hidden = !dirty(groups[active]);
+}
 function tabs() {
   const strip = el('div',null,'strip'), list = el('div',null,'choices');
   groups.forEach((name,i) => list.append(button(name,()=>{
@@ -94,7 +102,7 @@ function editor([key,value,help,opt={}], info) {
   label.onclick = () => input.click();
   row.append(label);
   const change = v => {
-    draft[key] = v; message = '';
+    draft[key] = v; markEdits(); message = '';
     document.querySelectorAll('.sim [aria-label]').forEach(n=>{
       if(n.getAttribute('aria-label') === key) {
         if(n.type === 'checkbox') n.checked = v;
@@ -142,6 +150,10 @@ function settings(box) {
         (advanced || !opt?.advanced) && (key+' '+help).toLowerCase().includes(query.trim().toLowerCase()));
       if(matches.length) surface.append(el('div',group==='Windows' && !query && page==='Settings' ? (sub===1?'Moving, sizing and snapping':filters[sub]) : group,'group'),...matches.map(row=>editor(row,info)));
     }
+    if(!message && box.parentElement.dataset.pack==='Alternative'){
+      const key=surface.querySelector('.row label')?.textContent;
+      info.textContent=key ? key+' — '+rows.find(r=>r[0]===key)[2] : '';
+    }
     if(!surface.querySelector('.row')) surface.append(el('p','No matching settings'));
   }
   const search = el('input');
@@ -156,7 +168,16 @@ function settings(box) {
   function apply() { saved = {...draft}; message = 'Applied to this demo session.'; render(); }
   footer.append(search,el('span','↺  = the default','hint'),button(advanced?'Show fewer settings':'Show all settings',()=>{advanced=!advanced;render()},'primary push'),
     button('Cancel',cancel),button('Apply',apply),button('OK',()=>{closed=true;apply()}));
+  if(box.parentElement.dataset.pack==='Alternative' && page==='Settings'){
+    const undo = button('↶',()=>{
+      for(const [key] of catalog[groups[active]]) draft[key]=saved[key];
+      message=''; render();
+    },'revert');
+    undo.title = 'Revert edits on this tab';
+    footer.insertBefore(undo,footer.querySelector('.primary'));
+  }
   box.append(surface,info,footer);
+  markEdits();
 }
 function cancel(){draft={...saved};closed=true;message='';render()}
 function title(){return (page==='Settings'?'Interface settings':page)+(rows.some(([key])=>draft[key]!==saved[key])?'  •':'')}

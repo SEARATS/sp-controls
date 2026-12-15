@@ -41,6 +41,26 @@ public sealed partial class StylePack
     public static Brush Paint(int rgb) => new SolidColorBrush(Color.FromRgb(
         (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb));
 
+    private ControlTemplate? tabFace, subTabFace;
+    internal ControlTemplate TabFace => tabFace ??= MakeTabFace("3,3,0,0");
+    internal ControlTemplate SubTabFace => subTabFace ??= MakeTabFace("3");
+    private static ControlTemplate MakeTabFace(string corners) => NativeUi.FromXaml<ControlTemplate>($$"""
+        <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="Button">
+          <Border x:Name="Frame" Background="{TemplateBinding Background}" CornerRadius="{{corners}}"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                  Padding="{TemplateBinding Padding}">
+            <TextBlock Text="{TemplateBinding Content}" FontSize="{TemplateBinding FontSize}"
+                       Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Frame" Property="BorderBrush" Value="#E6E8EB"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+        """);
+
     private ControlTemplate? checkFace;
     private ControlTemplate CheckFace => checkFace ??= NativeUi.FromXaml<ControlTemplate>($$"""
         <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -91,7 +111,7 @@ public sealed partial class StylePack
             control.Background = Paint(control switch
             {
                 TextBox or ComboBox or ListBox or TreeView => Field,
-                CheckBox or RadioButton => Check,
+                CheckBox or RadioButton => PanelColor,
                 ButtonBase or TabItem => Card,
                 _ => PanelColor
             });
