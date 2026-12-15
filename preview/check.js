@@ -25,6 +25,10 @@ if (location.search === '?test') (async () => {
     choose('Settings','Compare');
     click('.sim','+');
     assert([...document.querySelectorAll('[aria-label="Visible at the edge"]')].every(n=>n.value==='26'),'sync');
+    assert($('.choices .edited') && !$('.revert').hidden,'dirty tab');
+    $('.revert').click();
+    assert($('.revert').hidden && $('[aria-label="Visible at the edge"]').value==='25','revert tab');
+    click('.sim','+');
     click('footer','Apply');
     click('.sim','+');
     click('footer','Cancel');

@@ -4,6 +4,8 @@ Merges add notes under `## Unreleased`; a release turns it into `## x.y.z - <dat
 
 ## Unreleased
 
+- Alternative settings now use raised tabs, outlined subtabs, aligned editors, a persistent help pane and per-section undo. The gallery supports native-size and 200% inspection. Checked the updated settings in Sea Power, compared 20 browser and CLI frames, and tested undo in the browser. Vanilla remains the default.
+
 - Added Vanilla-first UI styling and an optional Alternative theme (`SPControlsAlternativeTheme=true`), staged settings pages and an offline browser gallery with palette export. Existing callers keep native styling. Verified both build configurations and captured the gallery in Sea Power 0.9.3-261116 on Windows. Added browser comparison modes for 20 local reference frames.
 
 - Added a labeled disclosure toggle for expandable rows and sections. Tables can toggle a summary from any cell, align numeric columns to the right, and center cells within multi-line rows.

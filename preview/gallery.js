@@ -73,26 +73,47 @@ function rows(){
 let group='Windows', query='';
 const defaults=Object.fromEntries(Object.values(catalog).flat().map(([name,value])=>[name,value]));
 let saved={...defaults},draft={...saved};
+const categories = ['General','Moving and snapping','Order and look'];
+let category=1;
+function dirty(name){
+  return catalog[name].some(([key])=>saved[key]!==draft[key]);
+}
+function updateEdits(){
+  document.querySelectorAll('.tabbar button').forEach(tab=>tab.classList.toggle('edited',dirty(tab.textContent)));
+  const undo=$('.revert');
+  if(undo)undo.hidden=!dirty(group);
+}
 function settings(){
+  const alt=theme.value==='Alternative';
   return '<div class="settings"><div class="tabbar">'+Object.keys(catalog).map(name=>button(name,name===group?'active':'')).join('')+'</div><div id="entries"></div>'+
-    '<div class="bottom" style="margin:10px"><div class="card" id="help" style="height:66px"></div><div class="footer">'+field(query)+button('Advanced',index===8?'pressed':'')+
+    '<div class="bottom" style="margin:10px"><div class="card" id="help" style="height:66px"></div><div class="footer">'+'<input placeholder="'+(alt?'Search…':'')+'">'+(alt?'<span class="legend">↺ = the default</span>'+button('↶','revert')+button(index===8?'Show fewer settings':'Show all settings','more'):button('Advanced',index===8?'pressed':''))+
     button('Cancel')+button('Apply')+button('OK','ok')+'</div></div></div>';
 }
 function populate(){
   const entries=$('#entries');
   entries.replaceChildren();
-  for(const name of query?Object.keys(catalog):[group]){
-    const items=catalog[name].filter(([key,,help,o])=>(index===8||!o?.advanced)&&(key+' '+help).toLowerCase().includes(query.toLowerCase()));
+  const alt=theme.value==='Alternative';
+  $('#help').textContent='';
+  if(alt&&group==='Windows'){
+    const tabs=document.createElement('div');
+    tabs.className='subtabs';
+    for(const i of [1,0,2]) tabs.insertAdjacentHTML('beforeend',button(categories[i],category===i?'active':''));
+    entries.append(tabs);
+  }
+  updateEdits();
+  for(const name of query&&!alt?Object.keys(catalog):[group]){
+    const items=catalog[name].filter(([key,,help,o])=>(!alt||group!=='Windows'||query||(o?.category??1)===category)&&(index===8||!o?.advanced)&&(key+' '+help).toLowerCase().includes(query.toLowerCase()));
     if(!items.length)continue;
-    entries.insertAdjacentHTML('beforeend','<h4>'+name+'</h4>');
+    entries.insertAdjacentHTML('beforeend','<h4>'+(alt&&group==='Windows'&&!query?categories[category]:name)+'</h4>');
     for(const [key,value,help,opt={}] of items){
       const widget=typeof value==='boolean'?check('',draft[key]):opt.choices?choice(opt.choices):step(draft[key],opt.unit);
-      entries.insertAdjacentHTML('beforeend',row(key,widget+'<small>Default: '+String(value).replace(/^[tf]/,s=>s.toUpperCase())+'</small>'+button('↺')));
+      entries.insertAdjacentHTML('beforeend',row(key,widget+'<small>'+(alt?'default: '+(typeof value==='boolean'?(value?'on':'off'):value):'Default: '+String(value).replace(/^[tf]/,s=>s.toUpperCase()))+'</small>'+button('↺')));
       const line=entries.lastChild, input=line.querySelector('input,select');
       if(opt.choices)input.value=draft[key];
-      line.onmouseenter=()=>$('#help').textContent=key+' — '+help;
+      if(alt&&!$('#help').textContent)$('#help').textContent=key+' — '+help;
+      line.onfocusin=line.onmouseenter=()=>$('#help').textContent=key+' — '+help;
       line.lastChild.onclick=()=>{draft[key]=value;populate()};
-      input.onchange=()=>{draft[key]=input.type==='checkbox'?input.checked:opt.choices?input.value:Math.min(opt.max??100,Math.max(opt.min??0,+input.value||0));if(typeof value==='number')input.value=draft[key]};
+      input.onchange=()=>{draft[key]=input.type==='checkbox'?input.checked:opt.choices?input.value:Math.min(opt.max??100,Math.max(opt.min??0,+input.value||0));if(typeof value==='number')input.value=draft[key];updateEdits()};
       input.dataset.step=opt.step??1;
     }
   }
@@ -109,6 +130,7 @@ function render(){
   if($('#entries')){
     populate();
     const search=$('.footer input');
+    search.value=query;
     search.oninput=()=>{query=search.value;populate()};
   }
   if(index===0||index===7)container.querySelectorAll('input[type=checkbox]')[index===0?1:2].indeterminate=true;
@@ -124,10 +146,12 @@ function render(){
 }
 function resize(){
   const split=mode.value==='Side by side', width=split?2080:1040;
-  const scale=shot?1541/1040:Math.max(0.1,Math.min((innerWidth-24)/width,(innerHeight-80)/760));
+  const zoom=Number($("#zoom").value);
+  const scale=shot?1541/1040:zoom?zoom*1541/(1040*devicePixelRatio):Math.max(0.1,Math.min((innerWidth-24)/width,(innerHeight-80)/760));
   $('main').style.width=width*scale+'px';
   $('main').style.height=760*scale+'px';
   $('section').style.transform='scale('+scale+')';
+  container.parentElement.inert=mode.value==="Game";
   references.hidden=mode.value==='Browser';
   references.style.left=split?'1040px':'0';
   references.style.mixBlendMode=mode.value==='Difference'?'difference':'normal';
@@ -143,7 +167,10 @@ $('#browser').onclick=e=>{
   if(b.closest('nav'))return show(pages.indexOf(label));
   if(b.closest('.tabbar')){group=label;return show(index)}
   if(label==='Show popup')return show(index===9?5:9);
-  if(label==='Advanced')return show(index===8?6:8);
+  if(b.closest('.subtabs')){category=categories.indexOf(label);query="";$(".footer input").value="";populate();return}
+  if(b.classList.contains('revert')){for(const [key] of catalog[group])draft[key]=saved[key];populate();return}
+  if(b.classList.contains('more')){selected.selectedIndex=index===8?6:8;return render()}
+  if(label==='Advanced'){selected.selectedIndex=index===8?6:8;return render()}
   if(label==='⌄')$('#detail').hidden=!$('#detail').hidden;
   if(label==='+'||label==='−'){
     const n=b.parentNode.querySelector('input, .fill'),dir=label==='+'?1:-1;
@@ -153,7 +180,7 @@ $('#browser').onclick=e=>{
     }else n.textContent=Number(n.textContent)+dir;
   }
   if(b.closest('.footer')){
-    if(label==='Cancel'){draft={...saved};populate()}else saved={...draft};
+    if(label==='Cancel'){draft={...saved};populate()}else saved={...draft};updateEdits();
   }
   if(label==='Complete'){container.querySelector('progress').value=100;container.querySelector('progress+span').textContent='100 / 100 t'}
   if(label==='Add')$('.items').append(document.createElement('br'),'New group');
@@ -164,7 +191,7 @@ $('#browser').onclick=e=>{
 pages.forEach(name=>selected.add(new Option(name,name)));
 selected.onchange=()=>show(selected.selectedIndex);
 theme.onchange=render;
-mode.onchange=mix.oninput=references.onload=references.onerror=window.onresize=resize;
+$("#zoom").onchange=mode.onchange=mix.oninput=references.onload=references.onerror=window.onresize=resize;
 if(shot)document.documentElement.className='shot';
 if(params.has('mode')) mode.value=params.get('mode');
 selected.selectedIndex=Math.max(0,pages.map(slug).indexOf(params.get('page')));

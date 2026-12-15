@@ -64,3 +64,4 @@ textarea{width:100%;min-height:70px;padding:10px;color:var(--text);background:va
 .sim input[type=color]{padding:2px;width:70px;height:32px;cursor:pointer}
 @container(max-width:790px){.row label{width:38%}footer .hint{display:none}.sim{padding:0 10px 10px}.title{margin:0 -10px 10px}.step input{width:60px}.row{padding-left:0}.surface{padding:8px}.help{min-height:75px}}
 @media(max-width:690px){#styles{order:3;margin:auto}header{padding:6px;gap:5px}header span{display:none}#view{margin-right:auto}}
+.choices .edited:before{content:'● ';color:var(--accent)}
