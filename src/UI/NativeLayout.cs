@@ -238,7 +238,7 @@ public static partial class NativeUi
         }
         // Custom palettes supply their own muted hint color.
         search.Placeholder = "";
-        var hint = Text(placeholder);
+        var hint = Text(placeholder, 0);
         hint.Foreground = StylePack.Paint((style ?? StylePack.Vanilla).Muted);
         hint.IsHitTestVisible = false;
         hint.Margin = new Thickness(8, 0, 0, 0);

@@ -11,8 +11,15 @@ public static partial class NativeUi
     // inherited text color can fall back to black despite the game's dark theme.
 
     public static Brush TextBrush { get; } = new SolidColorBrush(Color.FromRgb(208, 210, 214));
-    public static TextBlock Text(string text) => new()
+    public const float DefaultTextPadding = 6;
+
+    // Keep the one-argument overload for compiled consumers and method groups.
+    public static TextBlock Text(string text) => Text(text, DefaultTextPadding);
+
+    /// <summary>Use zero when a surrounding card or cell already supplies its own inset.</summary>
+    public static TextBlock Text(string text, float horizontalPadding) => new()
     {
+        Padding = new Thickness(horizontalPadding, 0),
         Text = text, Foreground = TextBrush, FontSize = 12, TextWrapping = TextWrapping.Wrap,
         VerticalAlignment = VerticalAlignment.Center,
     };

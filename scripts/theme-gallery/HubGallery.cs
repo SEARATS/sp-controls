@@ -143,7 +143,7 @@ internal static class UiGallery
         var language = pack.Apply(Choice(new[] { "Default", "English" }, name => name));
         language.Width = 130;
         language.FontSize = 12;
-        var tools = Wrap(Text("Language  "), language);
+        var tools = Wrap(Text("Language"), language);
         var content = UI.SettingsHub.Create(pack, Close, tools, id => Resize(layer, id), Icon);
         pendingStatus = Status;
         layer.Children.Add(content);

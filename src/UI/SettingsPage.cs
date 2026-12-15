@@ -72,7 +72,7 @@ public static partial class NativeUi
         void Move(int direction) => box.Text = Math.Clamp(value + direction * step, min, max)
             .ToString(System.Globalization.CultureInfo.CurrentCulture);
         var strip = Docked(box, (Dock.Left, Repeat("−", () => Move(-1))),
-            (Dock.Right, Text("  " + unit)), (Dock.Right, Repeat("+", () => Move(1))));
+            (Dock.Right, Text(unit, string.IsNullOrEmpty(unit) ? 0 : DefaultTextPadding)), (Dock.Right, Repeat("+", () => Move(1))));
         strip.HorizontalAlignment = HorizontalAlignment.Left;
         var grid = new Grid();
         grid.Children.Add(strip);
@@ -123,8 +123,8 @@ public static partial class NativeUi
             if (pack == StylePack.Vanilla)
             {
                 tab.Template = pack.TabFace;
-                tab.FontSize = secondary ? 12 : 13;
-                tab.Padding = new Thickness(12, 6);
+                tab.FontSize = 12;
+                tab.Padding = new Thickness(8, 6);
             }
             else
             {
@@ -225,7 +225,7 @@ public static class SettingsPage
         var body = Stack();
         var scroll = Scroll(body);
         var memory = new ScrollMemory<(int, int)>(scroll);
-        var help = Text("");
+        var help = Text("", 0);
         help.MinHeight = 42;
         var search = WithTooltip(Entry(""), "Search settings");
         search.Width = 160;
@@ -302,11 +302,14 @@ public static class SettingsPage
                     hint.Foreground = StylePack.Paint(style.Muted);
                     var editor = row.Editor(UpdateEdits);
                     var line = FormRow(row.Label, Docked(editor, (Dock.Right, reset), (Dock.Right, hint)), 210);
-                    if (framed)
+                    if (framed || hub)
                     {
                         line.ColumnDefinitions[0].Width = new GridLength(sections[section].LabelFraction, GridUnitType.Star);
                         line.ColumnDefinitions[2].Width = new GridLength(1 - sections[section].LabelFraction, GridUnitType.Star);
-                        line.Margin = new Thickness(12, 3, 0, 3);
+                    }
+                    if (framed)
+                    {
+                        line.Margin = new Thickness(0, 3, 0, 3);
                         line.Background = StylePack.Paint(style.Card);
                         line.MouseEnter += (_, _) => line.Background = StylePack.Paint(0x343A42);
                         line.MouseLeave += (_, _) => line.Background = StylePack.Paint(style.Card);
@@ -334,7 +337,7 @@ public static class SettingsPage
                             reset.Background = StylePack.Paint(0x393D40);
                         }
                         hint.FontSize = 11;
-                        hint.Margin = new Thickness(0, 0, 6, 0);
+                        hint.Margin = new Thickness(0, 0, 2, 0);
                         reset.Width = 25;
                         reset.Padding = new Thickness(0);
                         reset.Foreground = StylePack.Paint(style.Muted);
@@ -374,7 +377,7 @@ public static class SettingsPage
             var field = SearchField(search, style: style);
             var frame = new Border { Child = field, BorderBrush = StylePack.Paint(style.Muted),
                 BorderThickness = new Thickness(1), Width = 175 };
-            var legend = Text("↺ = the default   ");
+            var legend = Text("↺ = the default");
             legend.Foreground = StylePack.Paint(style.Muted);
             legend.HorizontalAlignment = HorizontalAlignment.Right;
             var actions = Wrap(undo, moreButton, Button("Cancel", Cancel), Button("Apply", Save), ok);
@@ -416,9 +419,12 @@ public static class SettingsPage
             return result;
         }
         if (hub && !rows.Any(r => r.Advanced)) more.Visibility = Visibility.Collapsed;
-        var footer = Stack(Card(help), ActionFooter(SearchField(search, style: style), more, Button("Cancel", Cancel),
-            Button("Apply", Save), ok));
+        var actionsRow = ActionFooter(SearchField(search, style: style), more, Button("Cancel", Cancel),
+            Button("Apply", Save), ok);
+        actionsRow.Margin = new Thickness(0, 8, 0, 0);
+        var footer = Stack(Card(help), actionsRow);
         var page = FillPanel("SettingsPage", 10, tabs, scroll, footer);
+        if (hub) page.Margin = new Thickness(12, 8, 12, 12);
         style.Apply(footer);
         ok.Foreground = StylePack.Paint(style.Accent);
         ok.Background = StylePack.Paint(style.Selected);
