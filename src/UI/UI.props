@@ -1,5 +1,8 @@
 <Project>
   <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)GallerySettings.cs" Link="UI/GallerySettings.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)StylePack.cs" Link="UI/StylePack.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)SettingsPage.cs" Link="UI/SettingsPage.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)ModActivity.cs" Link="UI/ModActivity.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)NativeUi.cs" Link="UI/NativeUi.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)NativeForms.cs" Link="UI/NativeForms.cs" />

@@ -128,3 +128,23 @@ updating one deployed mod does not update another. This isolates helper versions
 not changes to the game's native UI API.
 
 Build consumers normally. Use `-p:DeployToGame=false` while Sea Power is running.
+
+## Style packs and settings pages
+
+Existing callers keep the game's native defaults. Choose a pack per fresh component tree.
+Use `WidgetGallery.StyledPage(StylePack.Alternative)` to include the settings demo.
+The [browser preview](../../preview/README.md) can also export a custom pack.
+
+```csharp
+var style = StylePack.Alternative;
+var distance = new SettingRow<double>("Snap distance", "Align nearby windows.",
+    current: 12, defaultValue: 10, save: value => options.Distance = value,
+    editor: (value, set) => NativeUi.NumberStepper(value, 0, 60, 1, set, "px"));
+var group = new SettingsGroup("Windows", distance);
+var page = SettingsPage.Create(style, new[] { group }, close: CloseSettings);
+var window = NativeUi.Window("DisplaySettings", "Interface settings", page, 980, 640);
+```
+
+Use `SettingsPage.Workspace` with multiple `SettingsSection` instances for two levels of navigation. Each section remembers its selected tab. Apply saves changed rows across sections, OK also closes, and Cancel discards drafts since the last Apply. The host owns window lifetime. When closing through the title bar, discard the row objects or call Cancel on each pending row.
+
+For other components use `style.Apply(NativeUi.Stack(...))` before mounting. Apply the same pack to new dynamic children when creating them. Rebuild from the model to change packs. Supply the pack to TextColumn, NumericColumn and UseLedgerRows for their XAML templates. Apply walks explicit panel children, content, borders, menu and item controls. Bound item templates, native popup windows and third-party templates own their inner visuals.
