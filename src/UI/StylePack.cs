@@ -42,7 +42,27 @@ public sealed partial class StylePack
         (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb));
 
     private ControlTemplate? tabFace, subTabFace;
-    internal ControlTemplate TabFace => tabFace ??= MakeTabFace("3,3,0,0");
+    internal ControlTemplate TabFace => tabFace ??= this == Vanilla
+        ? NativeUi.FromXaml<ControlTemplate>("""
+            <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="Button">
+              <Border Background="{TemplateBinding Background}" BorderThickness="1,1,1,0"
+                      BorderBrush="#3F4147" CornerRadius="3,3,0,0">
+                <Grid>
+                  <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+                  <TextBlock x:Name="Title" Text="{TemplateBinding Content}" Margin="{TemplateBinding Padding}"
+                             Foreground="{TemplateBinding Foreground}" FontSize="{TemplateBinding FontSize}"
+                             VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                </Grid>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Title" Property="Foreground" Value="#D7D7D7"/>
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+            """)
+        : MakeTabFace("3,3,0,0");
     internal ControlTemplate SubTabFace => subTabFace ??= MakeTabFace("3");
     internal static ControlTemplate IconTab(string geometry)
     {

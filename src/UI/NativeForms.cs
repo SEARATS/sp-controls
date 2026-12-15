@@ -128,12 +128,12 @@ public static partial class NativeUi
     {
         var box = new TextBox
         {
-            Text = text, Foreground = TextBrush, MinHeight = 30, AcceptsReturn = multiline,
+            Text = text, Foreground = TextBrush, MinHeight = ControlHeight, AcceptsReturn = multiline,
             TextWrapping = multiline ? TextWrapping.Wrap : TextWrapping.NoWrap,
             VerticalContentAlignment = multiline ? VerticalAlignment.Top : VerticalAlignment.Center,
         };
         box.TextChanged += (_, _) => changed?.Invoke(box.Text);
-        return box;
+        return Spaced(box);
     }
 
     // Callers that validate the whole form can keep invalid text visible until it is corrected.

@@ -49,9 +49,10 @@ article{min-width:0;max-width:1068px;margin:0 auto;container-type:inline-size}
 .step input{width:85px;text-align:center;appearance:textfield;padding:4px}
 .step input::-webkit-inner-spin-button{appearance:none}
 .step span{padding-left:10px;color:var(--muted)}
-footer{flex-wrap:wrap}
+footer{flex-wrap:wrap;gap:8px;padding:10px 12px}
 .sim footer input{width:22%;border:1px solid var(--muted);margin-right:auto}
-footer button{min-width:9%;color:var(--muted)}
+.sim footer :is(button,input){min-height:32px;padding:6px 12px}
+footer button:not(.revert){min-width:72px;color:var(--muted)}
 .line{margin:16px 0;flex-wrap:wrap}
 .line label{min-width:140px}
 .line output{margin-left:auto}

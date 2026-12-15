@@ -127,7 +127,9 @@ html.shot body{overflow:hidden}
 #body .settings .form button:last-child{margin:0 2px}
 #body .settings #help{height:68px!important}
 #body .settings .footer input{margin-right:auto}
-#body .settings .footer{gap:3px}
+#body .settings .footer{gap:8px;padding:10px 12px;flex-wrap:wrap}
+#body .settings .footer :is(input,button){min-height:32px;padding:6px 12px}
+#body .settings .footer button:not(.revert){min-width:72px}
 #body .settings .ok{color:var(--accent)}
 #body .settings .stepping input{width:78px}
 #body .settings .stepping button{width:26px}
@@ -208,7 +210,7 @@ header #page{min-width:165px}
 #browser.alt #body .settings .form>button:last-child{width:25px;padding:0;color:var(--muted)}
 .alt #body .settings .bottom{position:static;margin:0!important;flex:none}
 .alt #body .settings #help{height:102px!important;background:#22262c;border-radius:3px;border:1px solid var(--line);padding:10px;margin:8px 0 10px;font-size:13px;color:#c2c7cc;overflow:auto}
-.alt #body .settings .footer{gap:4px;font:12px Arial}
+.alt #body .settings .footer{gap:8px;font:12px Arial}
 #browser.alt #body .settings .footer input{width:175px;border:1px solid var(--muted);height:34px}
 .alt .settings .legend{margin-left:auto;color:var(--muted);padding-right:10px}
 #browser.alt #body .settings .footer button{height:30px;color:var(--muted);background:#393d40}
@@ -221,8 +223,8 @@ header{position:sticky;top:0;z-index:1}
 
 #browser:not(.alt) nav,#browser:not(.alt) .tabbar{gap:3px}
 #browser:not(.alt) nav button,#browser:not(.alt) #body .settings .tabbar button{background:#232527;border:1px solid #424548;border-radius:3px 3px 0 0;color:#aeb4bb;padding:0 12px;height:32px}
-#browser:not(.alt) nav .on,#browser:not(.alt) #body .settings .tabbar button.active{background:#2a2c2f;border-top:2px solid #bf4938;border-bottom:0;color:#fff}
-#browser:not(.alt) :is(nav,.tabbar) button:hover{border-color:#d0d2d6}
+#browser:not(.alt) nav .on,#browser:not(.alt) #body .settings .tabbar button.active{background:#2b2d31;box-shadow:inset 0 -2px #d5a876;border-bottom:0;color:#d7d7d7}
+#browser:not(.alt) :is(nav,.tabbar) button:hover{color:#d7d7d7}
 #browser:not(.alt) input::placeholder{color:#989fa7;opacity:1}
 #body .form>span:first-child,#body .settings h4{box-sizing:border-box;padding-inline:6px}
 #browser:not(.alt) #body .settings .tabbar button{font-size:12px;padding-inline:8px}

@@ -105,10 +105,10 @@ public static partial class NativeUi
         internal static readonly ControlTemplate Header = FromXaml<ControlTemplate>("""
             <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="TabItem">
-                <Border x:Name="Face" Background="#232528" BorderBrush="#41454A" BorderThickness="1"
+                <Border x:Name="Face" Background="#232528" BorderBrush="#3F4147" BorderThickness="1,1,1,0"
                         CornerRadius="3,3,0,0" Margin="0,2,2,0" MinHeight="32">
                     <Grid>
-                        <Border x:Name="Accent" Height="2" VerticalAlignment="Top" Background="Transparent"/>
+                        <Border x:Name="Accent" Height="2" VerticalAlignment="Bottom" Background="Transparent"/>
                         <TextBlock x:Name="Title" Text="{TemplateBinding Header}" Foreground="#AEB4BB"
                                    Margin="12,6,12,6" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                     </Grid>
@@ -119,10 +119,9 @@ public static partial class NativeUi
                         <Setter TargetName="Title" Property="Foreground" Value="#F1F2F3"/>
                     </Trigger>
                     <Trigger Property="IsSelected" Value="True">
-                        <Setter TargetName="Face" Property="Background" Value="#2B2D30"/>
-                        <Setter TargetName="Face" Property="BorderThickness" Value="1,1,1,0"/>
-                        <Setter TargetName="Accent" Property="Background" Value="#D44936"/>
-                        <Setter TargetName="Title" Property="Foreground" Value="#FFFFFF"/>
+                        <Setter TargetName="Face" Property="Background" Value="#2B2D31"/>
+                        <Setter TargetName="Accent" Property="Background" Value="#D5A876"/>
+                        <Setter TargetName="Title" Property="Foreground" Value="#D7D7D7"/>
                     </Trigger>
                     <Trigger Property="IsKeyboardFocused" Value="True">
                         <Setter TargetName="Face" Property="BorderBrush" Value="#D0D2D6"/>
@@ -241,7 +240,7 @@ public static partial class NativeUi
         var hint = Text(placeholder, 0);
         hint.Foreground = StylePack.Paint((style ?? StylePack.Vanilla).Muted);
         hint.IsHitTestVisible = false;
-        hint.Margin = new Thickness(8, 0, 0, 0);
+        Bind(hint, TextBlock.PaddingProperty, nameof(search.Padding), search);
         void UpdateHint() => hint.Visibility = string.IsNullOrEmpty(search.Text)
             ? Visibility.Visible : Visibility.Collapsed;
         UpdateHint();
@@ -252,9 +251,24 @@ public static partial class NativeUi
 
     public static DockPanel ActionFooter(FrameworkElement leading, params FrameworkElement[] buttons)
     {
+        const float halfGap = ControlGap / 2;
+        foreach (var item in buttons)
+        {
+            item.Margin = new Thickness(halfGap);
+            item.VerticalAlignment = VerticalAlignment.Center;
+            if (item is Button button)
+            {
+                button.MinHeight = Math.Max(button.MinHeight, ControlHeight);
+                if (float.IsNaN(button.Width)) button.MinWidth = Math.Max(button.MinWidth, 72);
+            }
+        }
         var actions = Wrap(buttons);
         actions.HorizontalAlignment = HorizontalAlignment.Right;
-        return Docked(actions, (Dock.Left, leading));
+        actions.Margin = new Thickness(halfGap, -halfGap, -halfGap, -halfGap);
+        leading.VerticalAlignment = VerticalAlignment.Center;
+        var footer = Docked(actions, (Dock.Left, leading));
+        footer.Margin = new Thickness(12, 10);
+        return footer;
     }
 
     public static Grid SearchBar(TextBox search, params FrameworkElement[] filters)
