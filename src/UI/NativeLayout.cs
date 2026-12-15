@@ -99,14 +99,60 @@ public static partial class NativeUi
         Margin = new Thickness(0, 4, 0, 4), HorizontalContentAlignment = HorizontalAlignment.Stretch,
     };
 
-    public static TabControl Tabs(params (string Title, FrameworkElement Content)[] pages)
+    // Keep native TabItem selection, keyboard navigation and wrapping. Only the header changes.
+    private static class TabChrome
+    {
+        internal static readonly ControlTemplate Header = FromXaml<ControlTemplate>("""
+            <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="TabItem">
+                <Border x:Name="Face" Background="#232528" BorderBrush="#41454A" BorderThickness="1"
+                        CornerRadius="3,3,0,0" Margin="0,2,2,0" MinHeight="32">
+                    <Grid>
+                        <Border x:Name="Accent" Height="2" VerticalAlignment="Top" Background="Transparent"/>
+                        <TextBlock x:Name="Title" Text="{TemplateBinding Header}" Foreground="#AEB4BB"
+                                   Margin="12,6,12,6" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    </Grid>
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter TargetName="Face" Property="Background" Value="#393D40"/>
+                        <Setter TargetName="Title" Property="Foreground" Value="#F1F2F3"/>
+                    </Trigger>
+                    <Trigger Property="IsSelected" Value="True">
+                        <Setter TargetName="Face" Property="Background" Value="#2B2D30"/>
+                        <Setter TargetName="Face" Property="BorderThickness" Value="1,1,1,0"/>
+                        <Setter TargetName="Accent" Property="Background" Value="#D44936"/>
+                        <Setter TargetName="Title" Property="Foreground" Value="#FFFFFF"/>
+                    </Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True">
+                        <Setter TargetName="Face" Property="BorderBrush" Value="#D0D2D6"/>
+                    </Trigger>
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter TargetName="Face" Property="Opacity" Value="0.5"/>
+                    </Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+            """);
+    }
+
+    public static TabItem Tab(string title, FrameworkElement? content = null, StylePack? style = null)
+    {
+        var tab = new TabItem { Header = title, Content = content };
+        if (style == null || style == StylePack.Vanilla) tab.Template = TabChrome.Header;
+        return tab;
+    }
+
+    public static TabControl Tabs(params (string Title, FrameworkElement Content)[] pages) =>
+        StyledTabs(StylePack.Vanilla, pages);
+
+    internal static TabControl StyledTabs(StylePack style, params (string Title, FrameworkElement Content)[] pages)
     {
         var tabs = new TabControl
         {
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
             VerticalContentAlignment = VerticalAlignment.Stretch,
         };
-        foreach (var (title, content) in pages) tabs.Items.Add(new TabItem { Header = title, Content = content });
+        foreach (var (title, content) in pages) tabs.Items.Add(Tab(title, content, style));
         tabs.SelectedIndex = pages.Length > 0 ? 0 : -1;
         return tabs;
     }
@@ -183,6 +229,15 @@ public static partial class NativeUi
     // Keep the hint outside TextBox.Text so it never participates in filtering.
     public static Grid SearchField(TextBox search, string placeholder = "Search…", StylePack? style = null)
     {
+        var field = new Grid();
+        field.Children.Add(search);
+        if (style == null || style == StylePack.Vanilla)
+        {
+            search.Placeholder = placeholder;
+            return field;
+        }
+        // Custom palettes supply their own muted hint color.
+        search.Placeholder = "";
         var hint = Text(placeholder);
         hint.Foreground = StylePack.Paint((style ?? StylePack.Vanilla).Muted);
         hint.IsHitTestVisible = false;
@@ -191,8 +246,6 @@ public static partial class NativeUi
             ? Visibility.Visible : Visibility.Collapsed;
         UpdateHint();
         search.TextChanged += (_, _) => UpdateHint();
-        var field = new Grid();
-        field.Children.Add(search);
         field.Children.Add(hint);
         return field;
     }
@@ -209,7 +262,8 @@ public static partial class NativeUi
         var grid = new Grid();
         grid.RowDefinitions.Add(new() { Height = GridLength.Auto });
         grid.RowDefinitions.Add(new() { Height = GridLength.Auto });
-        grid.Children.Add(SearchField(search));
+        grid.Children.Add(SearchField(search, string.IsNullOrEmpty(search.Placeholder) ? "Search…" : search.Placeholder));
+        if (filters.Length == 0) return grid;
         var options = Wrap(filters);
         options.Margin = new Thickness(0, 5, 0, 5);
         Grid.SetRow(options, 1);

@@ -117,6 +117,13 @@ public static partial class NativeUi
         return picker.Control;
     }
 
+    public static TextBox SearchBox(string placeholder = "Search…", Action<string>? changed = null)
+    {
+        var box = Entry("", changed);
+        box.Placeholder = placeholder;
+        return box;
+    }
+
     public static TextBox Entry(string text, Action<string>? changed = null, bool multiline = false)
     {
         var box = new TextBox

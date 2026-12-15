@@ -10,7 +10,7 @@ public static partial class WidgetGallery
     public static TabControl StyledPage(StylePack style, UIElement? host = null)
     {
         var gallery = style.Apply(BuildGallery(host, style));
-        gallery.Items.Add(new TabItem { Header = "Settings", Content = SettingsDemo(style) });
+        gallery.Items.Add(Tab("Settings", SettingsDemo(style), style));
         return gallery;
     }
 
@@ -31,7 +31,7 @@ public static partial class WidgetGallery
     {
         var output = Text("Change a control to see its value here.");
         output.Name = "ControlsGalleryFeedback";
-        var tabs = Tabs(
+        var tabs = StyledTabs(style,
             ("Inputs", Inputs(output, host)),
             ("Tables", Tables(style)),
             ("Lists & trees", Browse()),
@@ -100,7 +100,7 @@ public static partial class WidgetGallery
         var notice = Text("Right-click the tree for its context menu.");
         tree.ContextMenu = Menu(MenuAction("Inspect", () => notice.Text = "Tree item inspected."),
             MenuAction("Unavailable", () => { }, enabled: false));
-        var search = Entry("");
+        var search = SearchBox("Search hulls…");
         string[] hulls = ["Cruiser", "Destroyer", "Frigate", "Submarine"];
         var picker = new SearchablePicker<string>(search, "ControlsGalleryPicker",
             query => hulls.Where(hull => hull.Contains(query, StringComparison.OrdinalIgnoreCase)), hull => hull, 4);

@@ -218,3 +218,9 @@ header #page{min-width:165px}
 #browser.alt #body .settings .stepping input{text-align:left}
 #browser.alt #body .settings .form:has(.stepping,select){height:36px}
 header{position:sticky;top:0;z-index:1}
+
+#browser:not(.alt) nav,#browser:not(.alt) .tabbar{gap:3px}
+#browser:not(.alt) nav button,#browser:not(.alt) #body .settings .tabbar button{background:#232527;border:1px solid #424548;border-radius:3px 3px 0 0;color:#aeb4bb;padding:0 12px;height:32px}
+#browser:not(.alt) nav .on,#browser:not(.alt) #body .settings .tabbar button.active{background:#2a2c2f;border-top:2px solid #bf4938;border-bottom:0;color:#fff}
+#browser:not(.alt) :is(nav,.tabbar) button:hover{border-color:#d0d2d6}
+#browser:not(.alt) input::placeholder{color:#989fa7;opacity:1}
