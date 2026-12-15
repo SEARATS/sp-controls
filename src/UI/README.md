@@ -131,12 +131,16 @@ Build consumers normally. Use `-p:DeployToGame=false` while Sea Power is running
 
 ## Style packs and settings pages
 
-Existing callers keep the game's native defaults. Choose a pack per fresh component tree.
-Use `WidgetGallery.StyledPage(StylePack.Alternative)` to include the settings demo.
+Vanilla is the default for every component. The same controls also accept custom packs.
+For rgreat compatibility, enable the optional Alternative palette with
+`-p:SPControlsAlternativeTheme=true` or set `<SPControlsAlternativeTheme>true</SPControlsAlternativeTheme>`
+in Directory.Build.props before importing the source package. This adds the named palette without switching any controls to it.
+Pass `StylePack.Alternative` instead of `StylePack.Vanilla` when building a new tree.
+Use `WidgetGallery.StyledPage(StylePack.Vanilla)` to include the settings demo.
 The [browser preview](../../preview/README.md) can also export a custom pack.
 
 ```csharp
-var style = StylePack.Alternative;
+var style = StylePack.Vanilla;
 var distance = new SettingRow<double>("Snap distance", "Align nearby windows.",
     current: 12, defaultValue: 10, save: value => options.Distance = value,
     editor: (value, set) => NativeUi.NumberStepper(value, 0, 60, 1, set, "px"));

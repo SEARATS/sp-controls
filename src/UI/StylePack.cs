@@ -3,12 +3,10 @@ using Noesis;
 namespace UI;
 
 /// <summary>Apply to a newly constructed page before attaching it. No global theme mutations.</summary>
-public sealed class StylePack
+public sealed partial class StylePack
 {
     public static StylePack Vanilla { get; } = new("Vanilla",
-        0x1C1E20, 0x242629, 0x303338, 0x17191B, 0x505359, 0xD0D2D6, 0xA6A9AE, 0xD5A876, 0x634B34, 0xD5A876, 12);
-    public static StylePack Alternative { get; } = new("Alternative",
-        0x1E2126, 0x262A30, 0x2D3239, 0x15181C, 0x464C56, 0xE6E8EB, 0x969CA2, 0xECD46E, 0x2F6092, 0xBF4A3A, 16);
+        0x1E2022, 0x2A2C2F, 0x393D40, 0x232527, 0x424548, 0xD0D2D6, 0x989FA7, 0xD5A876, 0x393D40, 0xBF4938, 12);
 
     public string Name { get; }
     public int Canvas { get; }

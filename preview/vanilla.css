@@ -1,0 +1,45 @@
+/* Use the Controls gallery's window and tab metrics for the preview shell too. */
+body{background:#181a1c;font-family:Arial,sans-serif}
+header{background:#242629;border:none;padding:0 12px;min-height:40px;color:#989fa7;font-size:13px}
+header span{font-weight:400;color:#d0d2d6}
+header select,header button,#styles button{border:0;border-radius:0;background:#393d40;color:#abb0b5;min-height:30px}
+#styles button{background:transparent;border-top:2px solid transparent;margin:0;padding:0 16px;height:40px;font-size:15px}
+#styles .on{color:#d0d2d6;background:#2a2c2f;border-color:#bf4938}
+#stage{padding-top:clamp(16px,6vh,72px)}
+@scope (article[data-pack="Vanilla"]) {
+  :scope{max-width:910px}
+  .sim{background:var(--panel);border:none;box-shadow:none;padding:0 12px 12px;font-size:calc(var(--size) * 1.1)}
+  .sim:after{display:none}
+  .title{background:var(--canvas);color:var(--muted);margin:0 -12px;min-height:22px;padding:0 0 0 3px;font-size:1em}
+  .sim button,.sim select,.sim input{border:0;border-radius:0;background:var(--card);color:var(--muted);padding:7px 9px;min-height:33px}
+  .sim button:hover{color:var(--text);background:var(--line)}
+  .sim .title button{min-height:22px;width:22px;padding:0}
+  .sim .strip,.sim .subtabs{padding:0;margin:0 -12px;border:0;background:var(--panel);gap:0}
+  .sim .subtabs{background:var(--field);margin-bottom:16px}
+  .choices{gap:0}
+  .choices button,.subtabs button{font-size:1.32em;background:transparent;border-top:2px solid transparent;padding:8px 13px;min-height:38px}
+  .subtabs button{font-size:1.12em}
+  .choices button.on,.subtabs button.on{background:var(--panel);border-color:var(--check);color:var(--text)}
+  .sim .surface{background:transparent;border:0;padding:0;min-height:290px}
+  .group{font-size:1em;text-transform:none;margin:12px 0 5px}
+  .subtabs+.group{display:none}
+  .row{padding:0;min-height:42px;gap:8px}
+  .row:hover,.row:focus-within{background:var(--panel)}
+  .row label{width:clamp(180px,24%,230px)}
+  .row small,footer .hint{font-size:1em}
+  .row button{width:32px}
+  .sim input[type=checkbox]{background:var(--card);width:22px;height:22px;min-height:0;border:0;border-radius:2px;padding:0}
+  .sim input[type=checkbox]:checked{background:var(--check)}
+  .sim input[type=checkbox]:checked:before{width:12px;height:6px}
+  .sim input:not([type=checkbox]),.sim select{background:var(--field);color:var(--text)}
+  .step input{width:88px}
+  .sim .help{margin:8px 0 12px;min-height:58px;padding:12px;background:var(--field);border-radius:0;color:var(--text)}
+  .sim footer{border-top:1px solid var(--line);padding-top:6px;gap:5px}
+  .sim footer input{border:0}
+  .sim button.primary{color:var(--accent);background:var(--card)}
+  .sim progress{accent-color:var(--check)}
+  .sim summary{background:var(--card);color:var(--muted)}
+  .sim .line{margin:9px 0}
+  .line label{width:24%}
+  .line input:not([type=radio],[type=color]){flex:1}
+}
