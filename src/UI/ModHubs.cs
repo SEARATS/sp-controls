@@ -162,19 +162,20 @@ public sealed class StatusPanel
         bool first = true;
         foreach (var group in StatusHub.Read())
         {
-            var title = style.Apply(Text(group.Title.ToUpperInvariant()));
+            var title = style.Apply(Text(group.Title.ToUpperInvariant(), 0));
             title.Margin = new Thickness(12, 14, 12, 6);
             title.Foreground = StylePack.Paint(style.Muted);
             body.Children.Add(title);
             foreach (var row in group.Rows)
             {
-                var value = style.Apply(Text(row.Value));
+                var value = style.Apply(Text(row.Value, 0));
                 value.Foreground = StylePack.Paint(row.Level switch
                 {
                     StatusLevel.Ready => 0x88C59A, StatusLevel.Warning => style.Accent,
                     StatusLevel.Busy => 0x91B9DE, StatusLevel.Unavailable => style.Muted, _ => style.Text
                 });
-                var line = new Border { Child = Docked(style.Apply(Text(row.Title)), (Dock.Right, value)),
+                value.Margin = new Thickness(12, 0, 0, 0);
+                var line = new Border { Child = Docked(style.Apply(Text(row.Title, 0)), (Dock.Right, value)),
                     Background = StylePack.Paint(style.Card), Padding = new Thickness(12, 8),
                     Margin = new Thickness(0, 1, 0, 0) };
                 body.Children.Add(help.Bind(line, () => row.Detail));

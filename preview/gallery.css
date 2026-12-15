@@ -201,7 +201,7 @@ header #page{min-width:165px}
 #browser.alt #body .settings .tabbar button:hover,#browser.alt #body .settings .subtabs button:hover{border-color:var(--text)}
 .alt #body .settings .edited:before{content:'● ';color:var(--accent)}
 .alt #body .settings h4{margin:12px 0 4px;font-size:11px;line-height:13px}
-#browser.alt #body .settings .form{height:30px;margin-left:12px}
+#browser.alt #body .settings .form{height:30px;margin-left:0}
 .alt #body .settings .form:hover{background:#343a42}
 .alt #body .settings .form>span{width:calc(46% + 5px)}
 .alt #body .settings .form small{font-size:11px;padding-right:6px}
@@ -224,3 +224,5 @@ header{position:sticky;top:0;z-index:1}
 #browser:not(.alt) nav .on,#browser:not(.alt) #body .settings .tabbar button.active{background:#2a2c2f;border-top:2px solid #bf4938;border-bottom:0;color:#fff}
 #browser:not(.alt) :is(nav,.tabbar) button:hover{border-color:#d0d2d6}
 #browser:not(.alt) input::placeholder{color:#989fa7;opacity:1}
+#body .form>span:first-child,#body .settings h4{box-sizing:border-box;padding-inline:6px}
+#browser:not(.alt) #body .settings .tabbar button{font-size:12px;padding-inline:8px}

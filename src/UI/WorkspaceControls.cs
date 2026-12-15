@@ -6,7 +6,7 @@ namespace UI;
 /// <summary>A shared, scrollable description for controls inside or outside settings.</summary>
 public sealed class ContextHelp
 {
-    private readonly TextBlock label = Text("");
+    private readonly TextBlock label = Text("", 0);
     private readonly ScrollViewer viewer;
     public Border Pane { get; }
 
@@ -91,7 +91,7 @@ public sealed class FloatingFrame : IDisposable
     {
         this.host = host;
         this.closed = closed;
-        var grip = new Border { Child = style.Apply(Text(title)), Padding = new Thickness(10, 6),
+        var grip = new Border { Child = style.Apply(Text(title, 0)), Padding = new Thickness(10, 6),
             Background = StylePack.Paint(style.PanelColor) };
         var bar = Docked(grip, (Dock.Right, style.Apply(Button("×", Dispose))));
         frame.Children.Add(new Border { Child = Docked(content, (Dock.Top, bar)),
@@ -107,7 +107,7 @@ public sealed class FloatingFrame : IDisposable
                 VerticalAlignment = dy < 0 ? VerticalAlignment.Top : dy > 0 ? VerticalAlignment.Bottom : VerticalAlignment.Stretch };
             if (dx != 0) handle.Width = dy == 0 ? 5 : 12;
             if (dy != 0) handle.Height = dx == 0 ? 5 : 12;
-            if (dx == 1 && dy == 1) handle.Child = style.Apply(Text("◢"));
+            if (dx == 1 && dy == 1) handle.Child = style.Apply(Text("◢", 0));
             frame.Children.Add(handle);
             Drag(handle, dx, dy);
         }
