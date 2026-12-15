@@ -1,5 +1,7 @@
 <Project>
   <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)WorkspaceControls.cs" Link="UI/WorkspaceControls.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ModHubs.cs" Link="UI/ModHubs.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)GallerySettings.cs" Link="UI/GallerySettings.cs" />
     <Compile Condition="'$(SPControlsAlternativeTheme)' == 'true'" Include="$(MSBuildThisFileDirectory)AlternativeTheme.cs" Link="UI/AlternativeTheme.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)StylePack.cs" Link="UI/StylePack.cs" />
