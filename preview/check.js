@@ -1,0 +1,41 @@
+// Load index.html?test to run a browser smoke test with no dependencies.
+if (location.search === '?test') {
+  const assert = (ok, name) => { if (!ok) throw Error(name); };
+  const click = (area, text) => Array.from(document.querySelectorAll(area+' button')).find(b=>b.textContent===text).click();
+  try {
+    for (const view of Object.values(library).flat()) {
+      $('#view').value=view; $('#view').dispatchEvent(new Event('change'));
+      for(const style of ['Alternative','Vanilla','Compare']) {
+        click('#styles',style);
+        assert(document.querySelectorAll('.sim').length === (style==='Compare'?2:1),view);
+      }
+    }
+    const color = document.querySelector("input[type=color]");
+    color.value='#123456'; color.oninput();
+    assert(document.querySelector("textarea").value.includes('0x123456'),'palette export');
+    choose('Settings','Compare');
+    click('.sim','+');
+    assert([...document.querySelectorAll('[aria-label="Visible at the edge"]')].every(n=>n.value==='26'),'sync');
+    click('footer','Apply');
+    click('.sim','+');
+    click('footer','Cancel');
+    click('article','Reopen Settings');
+    assert($('.step input').value==='26','cancel');
+    click('footer','Show fewer settings');
+    assert(!$('[aria-label="No size limits"]'),'basic');
+    click('footer','Show all settings');
+    assert($('[aria-label="No size limits"]'),'advanced');
+    const input = $('footer input');
+    input.value = 'Timestamps'; input.oninput();
+    assert(document.querySelectorAll('.row').length === 2,'search');
+    click('.choices','Desktop');
+    assert($('.row select'),'dropdown');
+    reset();
+    choose('Settings','Alternative');
+    document.title = 'PASS';
+    document.querySelector('header span').textContent = 'PASS · browser checks';
+  } catch(error) {
+    document.querySelector('header span').textContent = document.title = 'FAILED ' + error.message;
+    throw error;
+  }
+}

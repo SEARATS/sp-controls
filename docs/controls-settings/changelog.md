@@ -4,6 +4,8 @@ Merges add notes under `## Unreleased`; a release turns it into `## x.y.z - <dat
 
 ## Unreleased
 
+- Added opt-in Vanilla and Alternative UI packs, staged settings pages and an offline browser gallery with palette export. Existing callers keep native styling. Verified a Release build, source packaging and browser smoke tests on Windows. In-game rendering remains unverified.
+
 - Added a labeled disclosure toggle for expandable rows and sections. Tables can toggle a summary from any cell, align numeric columns to the right, and center cells within multi-line rows.
 
 Nothing has been released under this process yet; the notes below were written under the numbers they were planned for.

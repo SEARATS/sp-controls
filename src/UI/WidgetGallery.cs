@@ -5,8 +5,15 @@ using static UI.NativeUi;
 
 namespace UI;
 
-public static class WidgetGallery
+public static partial class WidgetGallery
 {
+    public static TabControl StyledPage(StylePack style, UIElement? host = null)
+    {
+        var gallery = style.Apply(BuildGallery(host, style));
+        gallery.Items.Add(new TabItem { Header = "Settings", Content = SettingsDemo(style) });
+        return gallery;
+    }
+
     /// <summary>Opens an interactive gallery in the supplied native window host.</summary>
     public static SeapowerUI.Window Show(UIElement host)
     {
@@ -18,13 +25,15 @@ public static class WidgetGallery
     /// <summary>Builds a gallery page that can also be embedded in a mod's own window.</summary>
     public static TabControl CreatePage() => CreatePage(null);
 
-    public static TabControl CreatePage(UIElement? host)
+    public static TabControl CreatePage(UIElement? host) => BuildGallery(host, StylePack.Vanilla);
+
+    private static TabControl BuildGallery(UIElement? host, StylePack style)
     {
         var output = Text("Change a control to see its value here.");
         output.Name = "ControlsGalleryFeedback";
         var tabs = Tabs(
             ("Inputs", Inputs(output, host)),
-            ("Tables", Tables()),
+            ("Tables", Tables(style)),
             ("Lists & trees", Browse()),
             ("Meters", Meters()),
             ("Layout", Layout()),
@@ -69,17 +78,17 @@ public static class WidgetGallery
             output));
     }
 
-    private static FrameworkElement Tables()
+    private static FrameworkElement Tables(StylePack style)
     {
         var table = Table("ControlsGalleryTable",
-            TextColumn("Aircraft", nameof(AircraftRow.Name), 145),
-            TextColumn("State", nameof(AircraftRow.State), 125),
+            TextColumn("Aircraft", nameof(AircraftRow.Name), 145, style),
+            TextColumn("State", nameof(AircraftRow.State), 125, style),
             CheckColumn("Selected", nameof(AircraftRow.Selected), 80),
             ProgressColumn("Ready", nameof(AircraftRow.Progress), 155),
             ContentColumn("Actions", nameof(AircraftRow.Actions), 120));
         var report = Text("Select an aircraft or use Inspect.");
         foreach (var (name, state, progress) in new[] { ("SH-60B", "Ready", 100), ("F-14A", "Preparing", 65), ("A-6E", "Queued", 30) })
-            table.Items.Add(new AircraftRow(name, state, progress, Button("Inspect", () => report.Text = name)));
+            table.Items.Add(new AircraftRow(name, state, progress, style.Apply(Button("Inspect", () => report.Text = name))));
         return FillPanel("ControlsGalleryTablePanel", 10, null, table, report);
     }
 
