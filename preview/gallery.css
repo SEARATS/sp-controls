@@ -126,7 +126,7 @@ html.shot body{overflow:hidden}
 #body .settings .form{gap:0}
 #body .settings .form button:last-child{margin:0 2px}
 #body .settings #help{height:68px!important}
-#body .settings .footer:before{content:'Search'}
+#body .settings .footer input{margin-right:auto}
 #body .settings .footer{gap:3px}
 #body .settings .ok{color:var(--accent)}
 #body .settings .stepping input{width:78px}
@@ -209,7 +209,6 @@ header #page{min-width:165px}
 .alt #body .settings .bottom{position:static;margin:0!important;flex:none}
 .alt #body .settings #help{height:102px!important;background:#22262c;border-radius:3px;border:1px solid var(--line);padding:10px;margin:8px 0 10px;font-size:13px;color:#c2c7cc;overflow:auto}
 .alt #body .settings .footer{gap:4px;font:12px Arial}
-.alt #body .settings .footer:before{content:none}
 #browser.alt #body .settings .footer input{width:175px;border:1px solid var(--muted);height:34px}
 .alt .settings .legend{margin-left:auto;color:var(--muted);padding-right:10px}
 #browser.alt #body .settings .footer button{height:30px;color:var(--muted);background:#393d40}
