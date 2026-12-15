@@ -43,7 +43,7 @@ function tables(){
 }
 function lists(){
   return '<div class="pair" style="height:100%"><div style="flex:0 0 33%"><details open><summary>Surface ships</summary><div>Cruiser<br>Destroyer<br>Frigate</div></details><details><summary>Aircraft</summary><div>Fighter<br>Helicopter</div></details></div>'+
-    '<div style="padding:8px;position:relative"><div class="collection"><input placeholder="Search…"></div><div class="inline">'+check('Available',true)+'</div>'+
+    '<div style="padding:8px;position:relative"><div class="collection"><input placeholder="Search hulls…"></div><div class="inline">'+check('Available',true)+'</div>'+
     choice(['Cruiser','Destroyer','Frigate','Submarine'])+'<hr><div class="collection items">Alpha<br>Bravo<br>Charlie</div>'+
     '<div class="bottom">'+button('Add')+button('Remove')+'<div>Right-click the tree for its context menu.</div></div></div></div>';
 }

@@ -16,10 +16,10 @@ header select,header button,#styles button{border:0;border-radius:0;background:#
   .sim .title button{min-height:22px;width:22px;padding:0}
   .sim .strip,.sim .subtabs{padding:0;margin:0 -12px;border:0;background:var(--panel);gap:0}
   .sim .subtabs{background:var(--field);margin-bottom:16px}
-  .choices{gap:0}
-  .choices button,.subtabs button{font-size:1.32em;background:transparent;border-top:2px solid transparent;padding:8px 13px;min-height:38px}
-  .subtabs button{font-size:1.12em}
-  .choices button.on,.subtabs button.on{background:var(--panel);border-color:var(--check);color:var(--text)}
+  .choices,.sim .subtabs{gap:4px}
+  .choices button,.subtabs button{font-size:13px;background:var(--field);border:1px solid var(--line);border-radius:3px 3px 0 0;padding:6px 12px;min-height:32px}
+  .subtabs button{font-size:12px}
+  .choices button.on,.subtabs button.on{background:var(--panel);border:1px solid var(--check);border-top-width:2px;border-bottom:0;color:var(--text)}
   .sim .surface{background:transparent;border:0;padding:0;min-height:290px}
   .group{font-size:1em;text-transform:none;margin:12px 0 5px}
   .subtabs+.group{display:none}
@@ -36,6 +36,7 @@ header select,header button,#styles button{border:0;border-radius:0;background:#
   .sim .help{margin:8px 0 12px;min-height:58px;padding:12px;background:var(--field);border-radius:0;color:var(--text)}
   .sim footer{border-top:1px solid var(--line);padding-top:6px;gap:5px}
   .sim footer input{border:0}
+  .sim input::placeholder{color:var(--muted);opacity:1}
   .sim button.primary{color:var(--accent);background:var(--card)}
   .sim progress{accent-color:var(--check)}
   .sim summary{background:var(--card);color:var(--muted)}

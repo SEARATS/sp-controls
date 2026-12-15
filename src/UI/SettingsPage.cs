@@ -95,8 +95,11 @@ public static partial class NativeUi
             {
                 if (pack == StylePack.Vanilla)
                 {
-                    buttons[i].Background = StylePack.Paint(i == index ? pack.Selected : pack.Card);
-                    buttons[i].Foreground = StylePack.Paint(i == index ? pack.Accent : pack.Muted);
+                    bool active = i == index;
+                    buttons[i].Background = StylePack.Paint(active ? pack.PanelColor : pack.Field);
+                    buttons[i].Foreground = StylePack.Paint(active ? pack.Text : pack.Muted);
+                    buttons[i].BorderBrush = StylePack.Paint(active ? pack.Check : pack.Line);
+                    buttons[i].BorderThickness = active ? new Thickness(1, 2, 1, 0) : new Thickness(1);
                 }
                 else
                 {
@@ -117,7 +120,13 @@ public static partial class NativeUi
         {
             int index = i;
             var tab = Button(titles[i], () => { current = index; FocusTab(index); select(index); });
-            if (pack != StylePack.Vanilla)
+            if (pack == StylePack.Vanilla)
+            {
+                tab.Template = pack.TabFace;
+                tab.FontSize = secondary ? 12 : 13;
+                tab.Padding = new Thickness(12, 6);
+            }
+            else
             {
                 tab.Template = secondary ? pack.SubTabFace : pack.TabFace;
                 tab.FontSize = secondary ? 12 : 13;
