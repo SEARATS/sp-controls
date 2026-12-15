@@ -4,7 +4,7 @@ Merges add notes under `## Unreleased`; a release turns it into `## x.y.z - <dat
 
 ## Unreleased
 
-- Added opt-in Vanilla and Alternative UI packs, staged settings pages and an offline browser gallery with palette export. Existing callers keep native styling. Verified a Release build, source packaging and browser smoke tests on Windows. In-game rendering remains unverified.
+- Added Vanilla-first UI styling and an optional Alternative theme (`SPControlsAlternativeTheme=true`), staged settings pages and an offline browser gallery with palette export. Existing callers keep native styling. Verified a Release build, source packaging and browser smoke tests on Windows. In-game rendering remains unverified.
 
 - Added a labeled disclosure toggle for expandable rows and sections. Tables can toggle a summary from any cell, align numeric columns to the right, and center cells within multi-line rows.
 

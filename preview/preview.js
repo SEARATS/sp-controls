@@ -6,10 +6,51 @@ const originalPacks = structuredClone(packs);
 const rows = Object.values(catalog).flat();
 let saved = {}, draft = {}, advanced = false, active = 0, query = '', message = '', closed = false;
 let sub = 1;
-let page = 'Settings', theme = 'Alternative';
+let page = 'Settings', theme = 'Vanilla';
+const optional = {Alternative:'alternative.js'};
+function registerTheme(name, colors) {
+  originalPacks[name] = structuredClone(colors);
+  packs[name] = colors;
+}
+function loadTheme(name) {
+  if(packs[name]) return Promise.resolve();
+  return new Promise((resolve,reject)=>{
+    const script = el('script');
+    script.src = optional[name];
+    script.onload = () => packs[name] ? resolve() : reject(Error(name));
+    script.onerror = () => reject(Error(name));
+    document.head.append(script);
+  });
+}
+let selection = 0;
+async function switchTheme(name) {
+  const request = ++selection;
+  try {
+    if(name==='Compare') await Promise.all(Object.keys(optional).map(loadTheme));
+    else await loadTheme(name);
+    if(request===selection) choose(page,name);
+  } catch(error) {
+    if(request===selection) $('#styles').title = 'Missing optional theme: '+error.message;
+  }
+}
+let samples = {};
+function remember(input,key,property='value',event='input'){
+  if(key in samples) input[property] = samples[key];
+  input.dataset.sample=key;
+  input.addEventListener(event,()=>{
+    samples[key]=input[property];
+    for(const other of document.querySelectorAll('[data-sample]')){
+      if(other.dataset.sample!==key || other===input || other[property]===samples[key]) continue;
+      other[property]=samples[key];
+      if(other.type==='range') other.oninput();
+    }
+  });
+  return input;
+}
 const defaults = () => Object.fromEntries(rows.map(([key,value]) => [key,value]));
 function reset() {
   Object.assign(packs,structuredClone(originalPacks));
+  samples = {};
   saved = defaults();
   draft = {...saved};
   advanced = true; sub = 1; closed = false;
@@ -127,7 +168,7 @@ function sample(box) {
   };
   if(page==='Tab strip') area.append(tabs(),el('h2',groups[active]));
   if(['Inventory','Overview'].includes(page)) {
-    const details = el('details'); details.open = true;
+    const details = el('details'); details.open = true; remember(details,'stores','open','toggle');
     const table = el('table');
     table.innerHTML = '<tr><th>Item</th><th>Available</th><th>Capacity</th></tr><tr><td>Fresh water</td><td>850</td><td>1,000</td></tr><tr><td>Provisions</td><td>72</td><td>120</td></tr>';
     details.append(el('summary','Stores · 2 items'),table); area.append(details);
@@ -137,25 +178,29 @@ function sample(box) {
       const bar = el('progress'), slider = el('input'), output = el('output',v+'%');
       bar.max=100; bar.value=v; slider.type='range'; slider.value=v;
       slider.oninput=()=>{bar.value=slider.value;output.textContent=slider.value+'%'};
+      remember(slider,label); slider.oninput();
       line(label,slider,bar,output);
     }
   }
   if(page==='Inputs'){
-    line('Text entry',el('input'));
-    area.append(editor(rows[1],el('div')));
-    const color=el('input'); color.type='color'; color.value='#80cbba'; line('Color',color);
+    line('Text entry',remember(el('input'),'text'));
+    area.append(editor(rows.find(([key])=>key==='Visible at the edge'),el('div')));
+    const color=el('input'); color.type='color'; color.value='#80cbba'; line('Color',remember(color,'color'));
   }
   if(page==='Selection'){
     const info = el('p','Choose a setting');
     area.append(editor(rows[0],info),editor(catalog.Desktop[0],info),info);
     for(const name of ['Primary','Secondary']){
-      const radio=el('input');radio.type='radio';radio.name=box.parentElement.dataset.pack;line(name,radio);
+      const radio=el('input');radio.type='radio';radio.name=box.parentElement.dataset.pack;
+      radio.checked=samples.radio===name;
+      radio.onchange=()=>{ samples.radio=name; document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=r.value===name) };
+      radio.value=name;line(name,radio);
     }
   }
   if(page==='Actions'){
-    const out = el('output','Ready');
-    line('Buttons',...['Apply','Cancel','Reset'].map((name,i)=>button(name,()=>out.textContent=name,i===0?'primary':'')),out);
-    const details = el('details');details.append(el('summary','More options'),el('p','Disclosure content'));area.append(details);
+    const out = el('output',samples.action??'Ready');
+    line('Buttons',...['Apply','Cancel','Reset'].map((name,i)=>button(name,()=>{samples.action=name;render()},i===0?'primary':'')),out);
+    const details = remember(el('details'),'actions','open','toggle');details.append(el('summary','More options'),el('p','Disclosure content'));area.append(details);
   }
   if(page==='Palette'){
     const host = box.parentElement, pack = packs[host.dataset.pack];
@@ -187,7 +232,7 @@ function sample(box) {
 function choose(p,t){page=p;theme=t;closed=false;message='';render()}
 function render(){
   $('#view').value = page;
-  $('#styles').replaceChildren(...[...Object.keys(packs),'Compare'].map(t=>button(t,()=>choose(page,t),theme===t?'on':'')));
+  $('#styles').replaceChildren(...[...new Set([...Object.keys(packs),...Object.keys(optional)]),'Compare'].map(t=>button(t,()=>switchTheme(t),theme===t?'on':'')));
   const stage=$('#stage');stage.replaceChildren();stage.className=theme==='Compare'?'compare':'';
   for(const name of theme==='Compare'?Object.keys(packs):[theme]){
     const host=el('article');host.dataset.pack=name;host.style.width=$('#width').value;

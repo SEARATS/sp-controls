@@ -1,15 +1,24 @@
 // Load index.html?test to run a browser smoke test with no dependencies.
-if (location.search === '?test') {
+if (location.search === '?test') (async () => {
   const assert = (ok, name) => { if (!ok) throw Error(name); };
   const click = (area, text) => Array.from(document.querySelectorAll(area+' button')).find(b=>b.textContent===text).click();
   try {
+    assert(theme==='Vanilla' && !packs.Alternative,'default pack');
+    await switchTheme('Alternative');
+    assert($('article').dataset.pack==='Alternative','optional theme');
     for (const view of Object.values(library).flat()) {
       $('#view').value=view; $('#view').dispatchEvent(new Event('change'));
       for(const style of ['Alternative','Vanilla','Compare']) {
-        click('#styles',style);
+        await switchTheme(style);
         assert(document.querySelectorAll('.sim').length === (style==='Compare'?2:1),view);
       }
     }
+    choose('Inputs','Vanilla');
+    const field = $('[data-sample="text"]');
+    field.value='Alpha';field.dispatchEvent(new Event('input'));
+    await switchTheme('Alternative');
+    assert($('[data-sample="text"]').value==='Alpha','preserve samples');
+    choose('Palette','Compare');
     const color = document.querySelector("input[type=color]");
     color.value='#123456'; color.oninput();
     assert(document.querySelector("textarea").value.includes('0x123456'),'palette export');
@@ -31,11 +40,11 @@ if (location.search === '?test') {
     click('.choices','Desktop');
     assert($('.row select'),'dropdown');
     reset();
-    choose('Settings','Alternative');
+    choose('Settings','Vanilla');
     document.title = 'PASS';
     document.querySelector('header span').textContent = 'PASS · browser checks';
   } catch(error) {
     document.querySelector('header span').textContent = document.title = 'FAILED ' + error.message;
     throw error;
   }
-}
+})();
