@@ -175,8 +175,12 @@ var page = SettingsHub.Create(StylePack.Vanilla, CloseSettings);
 var reports = new StatusPanel(StylePack.Vanilla);
 ```
 
+SettingsSection.InitiallySelected and InitialGroup choose the opening page and zero-based subtab. LabelFraction sets the Alternative editor column position. Use SettingsGroup.Heading for a separate heading, SettingRow.Heading to start a subgroup and GameDefault to display the game value under the mod default. Hub pages open expanded. The advanced toggle appears only when a row is marked advanced. SettingsHub.Create accepts an optional selection callback and a function mapping mod IDs to trusted vector path geometry for Alternative tabs.
+
 Call reports.Refresh() when data changes or use the Refresh button. ContextHelp.Bind attaches a description to any element on hover and keyboard focus. ScrollMemory.Rebuild keeps a separate vertical offset per key. Settings pages do this automatically for each section, tab and search mode.
 
 NativeUi.Window supports the game's window host. For a panel inside an existing view, construct FloatingFrame with a stretching Grid, pack, title and content. Drag its title or resize from edges and corners. Dispose it before removing its host.
 
 These registries have their own versioned AppDomain keys. Existing AlternativeBase mods need an adapter or explicit registration. No menu patches or third-party dependencies are installed. The [hub fixture](../../scripts/theme-gallery/HubGallery.cs) exercises both packs. Substitute it for UiGallery.cs in the temporary bridge and use capture-hubs.ps1 with -Cli and -OutputDirectory after opening the encyclopedia and closing its overlays.
+
+The comparison fixture uses the window dimensions from the four Workshop references. Run capture-hubs.ps1 with the 2560 × 1600 setup in the preview guide. Each theme takes two ui-gallery requests, first the settings window and then its floating status panel. The capture script normalizes the 1600/1080 game scale to the references’ 4/3 scale after the native window resizes. Output sizes are 1067 × 746 for Interface, 1067 × 560 for Debug, 1130 × 560 for Damage and 1067 × 629 for Effects and Status. Language is a sample dropdown only.

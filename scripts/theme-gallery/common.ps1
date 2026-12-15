@@ -7,21 +7,32 @@ function Invoke-GalleryCli {
   $raw | ConvertFrom-Json
 }
 function Get-GalleryTabs { Invoke-GalleryCli inspect --where 'Name == "ControlsGalleryTabs"' }
-function Save-GalleryFrame([string]$name) {
+function Save-GalleryFrame([string]$name, [int]$width=1541, [int]$height=1126, [double]$scale=1) {
   Start-Sleep -Milliseconds 460
   $shot=Invoke-GalleryCli screenshot
   if ($shot.width -ne 2560 -or $shot.height -ne 1600) { throw 'Recalibrate for this resolution.' }
   $image = [Drawing.Bitmap]::FromFile($shot.path)
   try {
-    $crop = $image.Clone([Drawing.Rectangle]::new(59,89,1541,1126),[Drawing.Imaging.PixelFormat]::Format24bppRgb)
+    $crop = $image.Clone([Drawing.Rectangle]::new(59,89,[int]($width*$scale),[int]($height*$scale)),[Drawing.Imaging.PixelFormat]::Format24bppRgb)
     try {
       if ($crop.GetPixel(900,5).ToArgb() -ne [Drawing.Color]::FromArgb(30,31,34).ToArgb()) {
         throw 'Window not visible at expected position. Check the full CLI screenshot.'
       }
-      $crop.Save("$stage/$name.png",[Drawing.Imaging.ImageFormat]::Png)
+      if ($scale -eq 1) {
+        $crop.Save("$stage/$name.png",[Drawing.Imaging.ImageFormat]::Png)
+      } else {
+        # The two gutters must show the theme canvas, never native scrollbar tracks.
+        $canvas = if ($name.StartsWith('alternative-')) { 'ff1e2126' } else { 'ff1e2022' }
+        if ($crop.GetPixel($crop.Width-7,130).Name -ne $canvas -or $crop.GetPixel(26,$crop.Height-7).Name -ne $canvas) {
+          throw "Unexpected outer scrollbars or overlay in $name. Inspect $($shot.path)"
+        }
+        $frame = [Drawing.Bitmap]::new($crop,$width,$height)
+        try { $frame.Save("$stage/$name.png",[Drawing.Imaging.ImageFormat]::Png) }
+        finally { $frame.Dispose() }
+      }
     } finally { $crop.Dispose() }
   } finally { $image.Dispose() }
-  "$name $($shot.width)x$($shot.height)"
+  "$name ${width}x$height"
 }
 
 function Save-GalleryTabs([string]$theme) {

@@ -44,18 +44,57 @@ public sealed partial class StylePack
     private ControlTemplate? tabFace, subTabFace;
     internal ControlTemplate TabFace => tabFace ??= MakeTabFace("3,3,0,0");
     internal ControlTemplate SubTabFace => subTabFace ??= MakeTabFace("3");
-    private static ControlTemplate MakeTabFace(string corners) => NativeUi.FromXaml<ControlTemplate>($$"""
+    internal static ControlTemplate IconTab(string geometry)
+    {
+        var data = System.Security.SecurityElement.Escape(geometry);
+        return MakeTabFace("3", $$"""
+            <Path Data="{{data}}" Width="14" Height="14" Stretch="Uniform" StrokeThickness="1.5"
+                  Stroke="{TemplateBinding Foreground}" Margin="0,0,6,0"/>
+            """);
+    }
+
+    private static ControlTemplate MakeTabFace(string corners, string icon = "") => NativeUi.FromXaml<ControlTemplate>($$"""
         <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="Button">
           <Border x:Name="Frame" Background="{TemplateBinding Background}" CornerRadius="{{corners}}"
                   BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
                   Padding="{TemplateBinding Padding}">
-            <TextBlock Text="{TemplateBinding Content}" FontSize="{TemplateBinding FontSize}"
-                       Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal">
+              {{icon}}
+              <TextBlock Text="{TemplateBinding Content}" FontSize="{TemplateBinding FontSize}"
+                         Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center"/>
+            </StackPanel>
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Frame" Property="BorderBrush" Value="#E6E8EB"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+        """);
+
+    private ControlTemplate? hubCheck;
+    internal ControlTemplate HubCheck => hubCheck ??= NativeUi.FromXaml<ControlTemplate>($$"""
+        <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="CheckBox">
+          <StackPanel Orientation="Horizontal">
+            <Border x:Name="Box" Width="20" Height="20" CornerRadius="2" Background="#393D40"
+                    BorderThickness="1" BorderBrush="Transparent" Margin="0,0,6,0">
+              <Path x:Name="Tick" Data="M1,6 L6,10 L14,1" Stroke="#{{Canvas:X6}}" StrokeThickness="2.6"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0"/>
+            </Border>
+            <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center"/>
+          </StackPanel>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Box" Property="Background" Value="#{{Check:X6}}"/>
+              <Setter TargetName="Tick" Property="Opacity" Value="1"/>
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Box" Property="BorderBrush" Value="#{{Text:X6}}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Box" Property="Opacity" Value="0.5"/>
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>

@@ -50,7 +50,8 @@ public static class SettingsHub
             });
         });
 
-    public static Grid Create(StylePack style, Action? close = null, FrameworkElement? tools = null)
+    public static Grid Create(StylePack style, Action? close = null, FrameworkElement? tools = null,
+        Action<string>? selected = null, Func<string, string?>? icon = null)
     {
         var mods = ModRegistry<PageFactory>.Read(Key).Where(m => m.Enabled()).ToArray();
         var root = new Grid();
@@ -78,8 +79,20 @@ public static class SettingsHub
         {
             for (int i = 0; i < pages.Count; i++)
                 pages[i].View.Visibility = i == index ? Visibility.Visible : Visibility.Collapsed;
+            selected?.Invoke(mods[index].Id);
         }
         var bar = ScrollingTabs(mods.Select(m => m.Title).ToArray(), 0, Select, style, true, tabs.Add);
+        if (style != StylePack.Vanilla)
+        {
+            for (int i = 0; i < tabs.Count; i++)
+            {
+                var button = tabs[i];
+                button.FontSize = 13;
+                button.Padding = new Thickness(9, 5);
+                if (icon?.Invoke(mods[i].Id) is string geometry)
+                    button.Template = StylePack.IconTab(geometry);
+            }
+        }
         foreach (var mod in mods)
         {
             var page = mod.Factory(colors, style.Size, Changed, Finish, () => close?.Invoke());
@@ -89,7 +102,7 @@ public static class SettingsHub
         Select(0);
         Changed();
         var header = tools == null ? bar : Docked(bar, (Dock.Right, tools));
-        header.Margin = new Thickness(10, 10, 10, 0);
+        header.Margin = new Thickness(12, 14, 12, 0);
         root.Children.Add(Docked(views, (Dock.Top, header)));
         return root;
     }
