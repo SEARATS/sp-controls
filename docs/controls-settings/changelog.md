@@ -4,6 +4,8 @@ Merges add notes under `## Unreleased`; a release turns it into `## x.y.z - <dat
 
 ## Unreleased
 
+- Added opt-in settings and status hubs for independent SP Controls providers, typed setting editors, a reusable help pane, per-tab scroll retention and an embedded movable frame. Captured four settings samples and the status view in both packs using the Sea Power encyclopedia. Existing AlternativeBase providers require explicit integration.
+
 - Alternative settings now use raised tabs, outlined subtabs, aligned editors, a persistent help pane and per-section undo. The gallery supports native-size and 200% inspection. Checked the updated settings in Sea Power, compared 20 browser and CLI frames, and tested undo in the browser. Vanilla remains the default.
 
 - Added Vanilla-first UI styling and an optional Alternative theme (`SPControlsAlternativeTheme=true`), staged settings pages and an offline browser gallery with palette export. Existing callers keep native styling. Verified both build configurations and captured the gallery in Sea Power 0.9.3-261116 on Windows. Added browser comparison modes for 20 local reference frames.

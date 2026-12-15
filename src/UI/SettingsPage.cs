@@ -160,6 +160,12 @@ public static class SettingsPage
     /// <summary>Switch between settings sections without committing drafts or losing the last tab.</summary>
     public static Grid Workspace(StylePack style, IReadOnlyList<SettingsSection> sections, Action? close = null)
     {
+        return Build(style, sections, close, null, null, out _);
+    }
+
+    internal static Grid Build(StylePack style, IReadOnlyList<SettingsSection> sections, Action? close,
+        Action? changed, Action<bool>? finish, out Action refresh)
+    {
         if (sections.Count == 0 || sections.Any(s => s.Groups.Count == 0))
             throw new ArgumentException("Each workspace needs a section and each section needs a group.", nameof(sections));
         int section = 0;
@@ -168,6 +174,8 @@ public static class SettingsPage
         bool advanced = false;
         var rows = sections.SelectMany(s => s.Groups).SelectMany(group => group.Rows).ToArray();
         var body = Stack();
+        var scroll = Scroll(body);
+        var memory = new ScrollMemory<(int, int)>(scroll);
         var help = Text("");
         help.MinHeight = 42;
         var search = WithTooltip(Entry(""), "Search settings");
@@ -183,6 +191,7 @@ public static class SettingsPage
         var more = Toggle("Advanced", false, value => { advanced = value; Refresh(); });
         void UpdateEdits()
         {
+            changed?.Invoke();
             if (!framed) return;
             undo.Visibility = sections[section].Groups.Any(g => g.Rows.Any(row => row.Dirty))
                 ? Visibility.Visible : Visibility.Collapsed;
@@ -207,7 +216,9 @@ public static class SettingsPage
         if (sections.Count > 1)
             tabs.Children.Add(ScrollingTabs(sections.Select(s => s.Title).ToArray(), 0, SelectSection, style, onTabCreated: sectionButtons.Add));
         if (!framed || sections.Count == 1) tabs.Children.Add(groupBar);
-        void Refresh()
+        refresh = Refresh;
+        void Refresh() => memory.Rebuild((section, string.IsNullOrWhiteSpace(search.Text) ? active[section] : -1), Populate);
+        void Populate()
         {
             var groups = sections[section].Groups;
             body.Children.Clear();
@@ -259,8 +270,19 @@ public static class SettingsPage
             }
             if (body.Children.Count == 0) body.Children.Add(style.Apply(Text("No matching settings")));
         }
-        void Save() { foreach (var row in rows) row.Apply(); UpdateEdits(); }
-        void Cancel() { foreach (var row in rows) row.Cancel(); Refresh(); close?.Invoke(); }
+        void Save()
+        {
+            if (finish != null) finish(true);
+            else foreach (var row in rows) row.Apply();
+            UpdateEdits();
+        }
+        void Cancel()
+        {
+            if (finish != null) finish(false);
+            else foreach (var row in rows) row.Cancel();
+            Refresh();
+            close?.Invoke();
+        }
         search.TextChanged += (_, _) => Refresh();
         var ok = Button("OK", () => { Save(); close?.Invoke(); }, true);
         if (framed)
@@ -299,7 +321,7 @@ public static class SettingsPage
                 CornerRadius = new CornerRadius(3), Background = StylePack.Paint(0x22262C),
                 BorderBrush = StylePack.Paint(style.Line), BorderThickness = new Thickness(1),
                 Margin = new Thickness(0, 8, 0, 10) };
-            var surface = new Border { Child = sections.Count > 1 ? Docked(Scroll(body), (Dock.Top, groupBar)) : Scroll(body),
+            var surface = new Border { Child = sections.Count > 1 ? Docked(scroll, (Dock.Top, groupBar)) : scroll,
                 Background = StylePack.Paint(style.Card), BorderBrush = StylePack.Paint(style.Line),
                 BorderThickness = new Thickness(1), Padding = new Thickness(12, 10) };
             groupBar.Margin = new Thickness(0, 0, 0, 6);
@@ -310,7 +332,7 @@ public static class SettingsPage
         }
         var footer = Stack(Card(help), Wrap(Text("Search "), search, more, Button("Cancel", Cancel),
             Button("Apply", Save), ok));
-        var page = FillPanel("SettingsPage", 10, tabs, Scroll(body), footer);
+        var page = FillPanel("SettingsPage", 10, tabs, scroll, footer);
         style.Apply(footer);
         ok.Foreground = StylePack.Paint(style.Accent);
         ok.Background = StylePack.Paint(style.Selected);
