@@ -14,3 +14,19 @@ The browser uses HTML equivalents. It shares palette values and settings data wi
 ## Design credit
 
 The Alternative palette, settings layout, tab navigation, help and reset interactions draw on [rgreat's AlternativeBase](https://github.com/rgreat/SeaPower.AlternativeBase/tree/27e8acda68bfce75219c29a9c1a5915ae00c03a2) and the supplied reference screenshot. The implementations are independent. No upstream files are bundled. The upstream repository had no explicit license at that revision. The cross-mod registry, game input interception and screenshot automation are outside this implementation.
+
+## Compare with Sea Power
+
+Open [gallery.html](gallery.html) or select **Noesis comparison** in the preview toolbar. The ten reference states cover the eight tabs of the test window, advanced settings and the open popup. The browser rendition uses the same sample labels and initial values. Only the browser side is interactive. Reload to return to the captured state before inspecting differences.
+
+- Game shows the actual CLI capture. Side by side places the browser on the left and the game on the right.
+- Overlay blends the capture over the browser. Difference uses RGB difference blending. Black indicates matching pixels at the displayed scale.
+- Reference images are local to `preview/captures/` and ignored by Git. The browser rendition also works without captures.
+
+### Rebuild the references
+
+1. In a disposable copy of the Crimean Tom SeaPower.GameBridge build, replace UiGallery.cs with [the gallery fixture](../scripts/theme-gallery/UiGallery.cs). Point the UI.props import at this checkout and build with `-p:SPControlsAlternativeTheme=true -p:DeployToGame=false`. Use the regular SeaPower CLI test procedure for temporarily deploying and restoring the bridge.
+2. Launch through the CLI. Use the encyclopedia at 2560 × 1600 with the game UI scaled to a 1080-high canvas. Wait for loading to finish, close Unit Reference and Formation Manager, then run `./scripts/theme-gallery/capture.ps1 -Cli <path-to-seapower-cli.exe>` before opening the gallery. The fixture alternates themes for each ui-gallery request. The script crops the 1541 × 1126 window at (59, 89). Inspect for overlays before accepting a new baseline.
+3. For a matching browser viewport, render `gallery.html?shot&theme=vanilla&page=inputs` at 1541 × 1126 with device scale 1. Use the theme and page slug from each reference filename. Save the PNG with the same filename in a separate folder. Run `./scripts/theme-gallery/compare.ps1 -BrowserDirectory <folder>` with PowerShell 7 on Windows.
+
+The comparison reports mean absolute RGB error on a 0–255 scale and the percentage of pixels where any channel differs by more than 16. Large flat areas count equally with glyphs. Check the overlays for alignment, text and clipping. These are fixed sample layouts, with no Noesis runtime in the browser. They cannot establish parity for arbitrary XAML, fonts, game-owned popups, animations or input behavior.
