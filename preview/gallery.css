@@ -1,0 +1,193 @@
+*{box-sizing:border-box}
+body{margin:0;background:#16181a;font:13px Arial;color:#d0d2d6;color-scheme:dark}
+header,nav,.row,.inline,.tools,.form,.tabbar,.footer,.pair{display:flex;align-items:center}
+header{height:44px;gap:10px;padding:6px 12px;background:#242629}
+a{color:#d0d2d6;margin-right:10px}
+header select{width:auto;padding:4px 12px}
+header span{color:#bfc2c5}
+main{margin:16px auto;overflow:hidden}
+section{position:relative;transform-origin:top left;width:1040px;height:760px}
+#browser,#game{position:absolute;inset:0;width:1040px;height:760px}
+#game{pointer-events:none}
+#browser{font:12px Arial;background:#2b2d31;color:#d0d2d6;overflow:hidden}
+#title{height:20px;padding-left:2px;color:#989fa7;background:#1e1f22;line-height:20px}
+#title span{float:right;text-align:center;background:#393d40;width:20px}
+nav{height:34px}
+nav button{height:34px;font-size:16px;padding:0 12px;background:none;border-top:2px solid transparent}
+nav .on{color:#ddd;border-color:#bf4939}
+button,input,select,textarea{font:inherit;color:inherit;border:none;border-radius:0;background:#242629;height:30px;padding:0 8px;min-width:0}
+button{background:#393d40;color:#989fa7;cursor:pointer}
+button:hover{filter:brightness(1.25)}
+input,textarea,select{width:100%}
+textarea{display:block;padding:7px 8px;resize:none}
+button.primary{color:#d5a876}
+#body{position:relative;margin:12px;height:682px;overflow:auto;line-height:14px}
+.form{height:38px}
+.form>span{width:190px;flex:none}
+.inline{min-height:23px}
+.inline label{display:flex;align-items:center;color:#989fa7}
+input:is([type=checkbox],[type=radio]){appearance:none;width:20px;height:20px;padding:0;margin:0 5px 0 0;background:#393d40;border-radius:2px;cursor:pointer;display:grid;place-content:center}
+input:checked{background:#bf4939}
+input[type=checkbox]:checked:after{content:"";width:10px;height:5px;border:solid #222;border-width:0 0 3px 3px;transform:translateY(-1px) rotate(-45deg)}
+input[type=checkbox]:indeterminate:after{content:"";width:10px;height:10px;background:#989fa7}
+input[type=radio]{border-radius:50%}
+input[type=radio]:checked:after{content:"";background:#1e1f22;width:10px;height:10px;border-radius:50%}
+input[type=range]{appearance:none;background:linear-gradient(to right,var(--bar) var(--value),#393d40 var(--value)) center/100% 2px no-repeat;margin:0 7px;width:calc(100% - 14px);height:24px;padding:0;display:block}
+input[type=range]::-webkit-slider-thumb{appearance:none;background:var(--bar);width:20px;height:20px;border-radius:50%}
+#browser{--bar:#bf4939;--meter:#bf4939}
+hr{border:none;border-top:1px solid #424548;margin:6px 0}
+.fill{flex:1;text-align:center}
+.wide{width:100%}
+.row{gap:4px}
+table{border-collapse:collapse;width:100%;font-size:inherit}
+th{font-weight:400;background:#393d40;height:25px}
+td{height:44px;padding:0 8px}
+td input[type=checkbox]{margin:auto}
+progress{appearance:none;width:100%;height:14px}
+progress::-webkit-progress-bar{background:#393d40}
+progress::-webkit-progress-value{background:var(--meter)}
+.bottom{position:absolute;bottom:0;left:0;right:0}
+.pair{align-items:stretch;gap:4px}
+.pair>*{flex:1}
+.card{padding:12px;background:#242629;border:1px solid #3b3e43}
+summary{background:#393d40;color:#989fa7;cursor:pointer;padding:9px}
+details>div{padding:6px;border:1px solid #393d40}
+.tools{height:35px;gap:4px}
+.tabbar{gap:4px;margin:0 0 10px}
+.tabbar button.active{background:#634b34}
+.settings{margin:10px}
+.settings .form{gap:5px}
+.settings .form>span{width:215px}
+.settings small{font-size:inherit;color:var(--muted);margin-left:auto}
+.settings h4{font:inherit;text-transform:uppercase;color:var(--muted);margin:8px 0 6px}
+.footer{gap:4px}
+.footer input{width:160px}
+.stepping{display:flex;align-items:center}
+.stepping input{width:78px}
+.stepping span{padding-left:8px}
+.alt #body{background:var(--panel);font-size:16px;color:var(--text);line-height:18px}
+.alt #body :is(input:not([type=range],[type=checkbox],[type=radio]),select,textarea){background-color:var(--field)}
+.alt #body button{background:var(--card);color:var(--text)}
+.alt #body .active,.alt #body .ok{background:var(--selected)}
+.alt #body .card{background:var(--card);border-color:var(--line)}
+.alt #body label{color:var(--text)}
+.alt #body .inline label:has(input[type=radio]),.alt input[type=checkbox]:indeterminate{background:var(--check)}
+.alt #body .inline label:has(input:indeterminate){background:var(--check)}
+.alt #body .form{height:50px}
+.alt #body input[type=range]{--bar:var(--text)}
+.alt #body{--meter:var(--selected)}
+.alt #body .collection,.alt #body .table{background:var(--field)}
+.alt #body .table{height:calc(100% - 22px)}
+html.shot header{display:none}
+html.shot main{margin:0}
+html.shot body{overflow:hidden}
+.form>span.fill{flex:1}
+.inline button.pressed,button.pressed,.alt #body button.pressed{background:#d5a876;color:#222}
+.inline label:has(input:checked){color:#d0d2d6}
+.vertical{margin:auto;width:80px}
+.vertical input:not([type=range]){width:48px}
+.vertical .row{height:180px;line-height:49px}
+.vertical input[type=range]{width:180px;flex:none;transform:rotate(-90deg);margin:0 -70px}
+.triangle{margin:auto;border:solid transparent;border-width:0 28px 56px;border-bottom-color:#bf4939;width:0}
+.reveal{float:right}
+.swatch{background:#be483a;height:20px}
+.popup{position:absolute;z-index:1}
+.items{height:490px;padding:12px}
+.items,.pair details{line-height:30px}
+.pair details>div{border:none;padding:0 30px}
+.pair summary{line-height:15px;background:transparent}
+.settings #entries{max-height:520px;overflow:auto}
+.alt .settings .form{height:42px}
+.alt .settings #entries{max-height:505px}
+#body .form>span.fill{width:auto}
+.alt #body .vertical input[type=range]{background-size:100% 2px}
+#body .tools{height:29px}
+#body .card+.card{margin-top:3px}
+#body .card:has(b){padding:5px 8px}
+/* Dimensions measured in 1080-high Noesis layout units. */
+#browser.alt{background:var(--panel)}
+#browser.alt nav{background:#2b2d31}
+#browser.alt nav button:not(.on){background:var(--card)}
+#browser.alt #body .form{height:42px}
+#browser.alt #body :is(button,textarea,select,input:not([type=range],[type=checkbox],[type=radio])){height:34px}
+#browser.alt #body input[type=checkbox]:not(:checked,:indeterminate){background:var(--field)}
+#browser.alt #body .inline button.pressed{background:var(--accent);color:var(--field)}
+#browser.alt #body .inline{min-height:24px}
+#browser.alt #body .pair:has(.items)>div:first-child{background:var(--field)}
+#browser.alt #body .pair:has(.items) details{background:var(--panel)}
+#browser.alt #body .pair:has(.items) details>div{padding:0 38px}
+#browser.alt #body .pair:has(.items) summary{height:38px}
+#browser.alt #body .items{height:510px}
+#browser.alt #body .pair:has(.items) .inline{height:34px}
+#browser.alt #body .table td{height:51px}
+#browser.alt #body .table button{background:#393d40}
+#browser.alt #body .table progress{--meter:#bf4939}
+#body .settings h4{margin:0 0 2px;font-size:12px;line-height:14px}
+#body .settings .tabbar{margin-bottom:8px}
+#body .settings .form>span{width:215px}
+#body .settings .form{gap:0}
+#body .settings .form button:last-child{margin:0 2px}
+#body .settings #help{height:68px!important}
+#body .settings .footer:before{content:'Search'}
+#body .settings .footer{gap:3px}
+#body .settings .ok{color:var(--accent)}
+#body .settings .stepping input{width:78px}
+#body .settings .stepping button{width:26px}
+#body .settings .form button{width:29px}
+#body .settings .tabbar button{padding:0 10px}
+#body .settings .tabbar .active{background:var(--selected)}
+#body .settings #entries{max-height:510px}
+#body .settings .bottom{margin:10px!important}
+#body .tools{height:32px}
+#body:has(.swatch) .card:has(b){padding:12px}
+#body:has(.swatch) summary{height:38px}
+#body:has(.swatch) details>div{padding:9px}
+#body:has(.swatch) .row{height:28px}
+#body:has(.swatch) .tools:first-child{height:33px}
+.alt #body:has(.swatch) .tools{height:35px}
+#body:has(.vertical) progress::-webkit-progress-bar{background:#25272a}
+#body:has(.vertical) .pair{margin-top:15px;gap:0}
+#body .vertical .row{height:186px}
+#body .pair>.card:last-child .vertical input[type=range]{transform:rotate(90deg)}
+#body textarea{overflow:hidden}
+#body .table td:first-child{padding-left:16px}
+#body .table button{font-size:12px}
+#body .table progress{height:14px}
+#body input:focus{outline:1px solid var(--muted)}
+#body select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#989fa7 50%),linear-gradient(135deg,#989fa7 50%,transparent 50%),linear-gradient(#393d40,#393d40);background-size:7px 7px,7px 7px,33px 100%;background-position:right 16px center,right 9px center,right center;background-repeat:no-repeat}
+#body:has(.table){padding:10px}
+#body .table+.bottom{left:10px;bottom:10px}
+.alt #body .table{height:calc(100% - 18px)}
+#body .table th{font-size:12px;font-weight:400}
+#body .table td{padding:0 10px}
+#body .table td:first-child{padding-left:10px}
+#body .table progress::-webkit-progress-bar{background:#242629}
+.alt #body .table progress::-webkit-progress-value{background:#bf4939}
+.alt #body .table input[type=checkbox]{background:#393d40}
+#browser.alt #body .settings h4{line-height:18px;font-size:16px}
+#body .settings .form>span{width:220px}
+#body .settings .form small{padding-right:3px}
+#body .settings .form .stepping button{margin:0}
+#browser.alt #body .inline button.pressed{background:#d5a876}
+#body:has(.vertical)>.row:first-child progress{height:18px}
+#body:has(.vertical)>.row:first-child+div{margin:3px 0 2px}
+#body:has(.vertical)>.row:first-child+div .row{margin-bottom:2px}
+#body:has(.vertical) .pair{margin-top:10px}
+#body:has(.vertical) .row>span:first-child{min-width:58px}
+#body:has(.vertical) .row .fill:has(progress){line-height:14px}
+#body:has(.vertical) .row>.fill>progress{vertical-align:top}
+#browser.alt #body select{background-color:var(--field)}
+.alt #body:has(.vertical)>.row:first-child progress,
+.alt #body:has(.vertical)>.row:nth-child(2) progress{height:19px}
+.alt #body:has(.vertical)>.row:nth-child(2){margin:5px 0 2px}
+.alt #body:has(.vertical)>.row:nth-child(2) .row{margin-bottom:2.5px}
+.alt #body:has(.vertical)>.row:has(.fill>progress):nth-child(4){padding-bottom:4px}
+.alt #body:has(.vertical) .pair{margin-top:9px}
+.alt #body:has(.vertical) .pair>.card{padding-bottom:6px}
+header>*{flex:none}
+header{overflow-x:auto;white-space:nowrap}
+header input{width:140px}
+header select{width:auto;min-width:135px}
+header #page{min-width:165px}
+#notice{margin-left:auto}
+#mix{width:140px} #mix[hidden]{display:none} header{overflow-y:hidden}
