@@ -1,8 +1,12 @@
 # Controls & Settings change notes
 
-Merges add notes under `## Unreleased`; a release turns it into `## x.y.z - <date>` ([release process](../release-process.md)).
+Merges add notes under `## Unreleased
+
+- Added a labeled disclosure toggle for expandable rows and sections. Tables can toggle a summary from any cell, align numeric columns to the right, and center cells within multi-line rows.`; a release turns it into `## x.y.z - <date>` ([release process](../release-process.md)).
 
 ## Unreleased
+
+- Added a labeled disclosure toggle for expandable rows and sections. Tables can toggle a summary from any cell, align numeric columns to the right, and center cells within multi-line rows.
 
 Nothing has been released under this process yet; the notes below were written under the numbers they were planned for.
 
