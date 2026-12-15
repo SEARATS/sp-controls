@@ -4,6 +4,8 @@ Merges add notes under `## Unreleased`; a release turns it into `## x.y.z - <dat
 
 ## Unreleased
 
+- Added mod tab icons and initial page selection. Alternative settings support section-specific editor widths, compact controls and separate game defaults. Matched the comparison fixture to the published Workshop window sizes.
+
 - Added opt-in settings and status hubs for independent SP Controls providers, typed setting editors, a reusable help pane, per-tab scroll retention and an embedded movable frame. Captured four settings samples and the status view in both packs using the Sea Power encyclopedia. Existing AlternativeBase providers require explicit integration.
 
 - Alternative settings now use raised tabs, outlined subtabs, aligned editors, a persistent help pane and per-section undo. The gallery supports native-size and 200% inspection. Checked the updated settings in Sea Power, compared 20 browser and CLI frames, and tested undo in the browser. Vanilla remains the default.

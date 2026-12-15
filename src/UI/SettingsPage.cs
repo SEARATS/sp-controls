@@ -12,6 +12,8 @@ public abstract class SettingRow
     protected SettingRow(string label, string help, bool advanced)
         => (Label, Help, Advanced) = (label, help, advanced);
 
+    public string? GameDefault { get; set; }
+    public string? Heading { get; set; }
     public abstract bool Dirty { get; }
     public abstract string DefaultText { get; }
     public abstract FrameworkElement Editor();
@@ -66,6 +68,7 @@ public static partial class NativeUi
         if (!double.IsFinite(step) || step <= 0) throw new ArgumentOutOfRangeException(nameof(step));
         var box = Number(value, min, max, next => { value = next; changed(next); });
         box.Width = 78;
+        box.Name = "SettingsStepperValue";
         void Move(int direction) => box.Text = Math.Clamp(value + direction * step, min, max)
             .ToString(System.Globalization.CultureInfo.CurrentCulture);
         var strip = Docked(box, (Dock.Left, Repeat("−", () => Move(-1))),
@@ -91,7 +94,10 @@ public static partial class NativeUi
             for (int i = 0; i < buttons.Count; i++)
             {
                 if (pack == StylePack.Vanilla)
+                {
                     buttons[i].Background = StylePack.Paint(i == index ? pack.Selected : pack.Card);
+                    buttons[i].Foreground = StylePack.Paint(i == index ? pack.Accent : pack.Muted);
+                }
                 else
                 {
                     buttons[i].Foreground = StylePack.Paint(i == index ? pack.Text : pack.Muted);
@@ -115,7 +121,7 @@ public static partial class NativeUi
             {
                 tab.Template = secondary ? pack.SubTabFace : pack.TabFace;
                 tab.FontSize = secondary ? 12 : 13;
-                tab.Padding = secondary ? new Thickness(12, 4) : new Thickness(14, 6);
+                tab.Padding = secondary ? new Thickness(12, 4) : new Thickness(10, 6);
                 tab.BorderThickness = secondary ? new Thickness(1) : new Thickness(1, 1, 1, 0);
             }
             onTabCreated?.Invoke(tab);
@@ -141,17 +147,47 @@ public static partial class NativeUi
 public sealed class SettingsGroup(string title, params SettingRow[] rows)
 {
     public string Title { get; } = title;
+    public string Heading { get; set; } = title;
     public IReadOnlyList<SettingRow> Rows { get; } = rows;
 }
 
 public sealed class SettingsSection(string title, params SettingsGroup[] groups)
 {
     public string Title { get; } = title;
+    public bool InitiallySelected { get; set; }
+    public int InitialGroup { get; set; }
+    public float LabelFraction { get; set; } = 0.46f;
     public IReadOnlyList<SettingsGroup> Groups { get; } = groups;
 }
 
 public static class SettingsPage
 {
+    private static void CompactEditor(FrameworkElement editor, StylePack style)
+    {
+        if (editor is not Grid grid || grid.Children.Count != 1 ||
+            grid.Children[0] is not DockPanel strip || strip.Children.Count != 4 ||
+            strip.Children[3] is not TextBox { Name: "SettingsStepperValue" } box) return;
+        box.Width = 66;
+        box.TextAlignment = TextAlignment.Center;
+        box.Padding = new Thickness(0);
+        for (int i = 0; i < strip.Children.Count; i++)
+        {
+            if (strip.Children[i] is TextBlock unit)
+            {
+                unit.FontSize = 12;
+                unit.Foreground = StylePack.Paint(style.Muted);
+            }
+            if (strip.Children[i] is not Control part) continue;
+            part.Height = 24;
+            part.MinHeight = 0;
+            part.FontSize = 12;
+            if (part == box) continue;
+            part.Width = 24;
+            part.Padding = new Thickness(0);
+            part.Background = StylePack.Paint(0x393D40);
+        }
+    }
+
     public static Grid Create(StylePack style, IReadOnlyList<SettingsGroup> groups, Action? close = null)
     {
         return Workspace(style, new[] { new SettingsSection("", groups.ToArray()) }, close);
@@ -168,10 +204,14 @@ public static class SettingsPage
     {
         if (sections.Count == 0 || sections.Any(s => s.Groups.Count == 0))
             throw new ArgumentException("Each workspace needs a section and each section needs a group.", nameof(sections));
-        int section = 0;
-        var active = new int[sections.Count];
+        if (sections.Any(s => s.InitialGroup < 0 || s.InitialGroup >= s.Groups.Count ||
+            !(s.LabelFraction > 0 && s.LabelFraction < 1)))
+            throw new ArgumentException("Invalid initial group or label fraction.", nameof(sections));
+        int section = Math.Max(0, Array.FindIndex(sections.ToArray(), s => s.InitiallySelected));
+        var active = sections.Select(s => s.InitialGroup).ToArray();
+        bool hub = finish != null;
         bool framed = style != StylePack.Vanilla;
-        bool advanced = false;
+        bool advanced = hub;
         var rows = sections.SelectMany(s => s.Groups).SelectMany(group => group.Rows).ToArray();
         var body = Stack();
         var scroll = Scroll(body);
@@ -188,7 +228,7 @@ public static class SettingsPage
             foreach (var row in sections[section].Groups.SelectMany(g => g.Rows)) row.Cancel();
             Refresh();
         };
-        var more = Toggle("Advanced", false, value => { advanced = value; Refresh(); });
+        var more = Toggle("Advanced", advanced, value => { advanced = value; Refresh(); });
         void UpdateEdits()
         {
             changed?.Invoke();
@@ -207,14 +247,15 @@ public static class SettingsPage
             section = index;
             var titles = sections[index].Groups.Select(group => group.Title).ToArray();
             groupBar.Children.Clear();
-            if (!framed || sections.Count == 1 || titles.Length > 1)
+            if (hub) groupBar.Visibility = titles.Length == 1 ? Visibility.Collapsed : Visibility.Visible;
+            if (titles.Length > 1 || !hub && (!framed || sections.Count == 1))
                 groupBar.Children.Add(ScrollingTabs(titles, active[index],
                     i => { active[index] = i; search.Text = ""; Refresh(); }, style, framed && sections.Count > 1));
             search.Text = "";
             Refresh();
         }
         if (sections.Count > 1)
-            tabs.Children.Add(ScrollingTabs(sections.Select(s => s.Title).ToArray(), 0, SelectSection, style, onTabCreated: sectionButtons.Add));
+            tabs.Children.Add(ScrollingTabs(sections.Select(s => s.Title).ToArray(), section, SelectSection, style, onTabCreated: sectionButtons.Add));
         if (!framed || sections.Count == 1) tabs.Children.Add(groupBar);
         refresh = Refresh;
         void Refresh() => memory.Rebuild((section, string.IsNullOrWhiteSpace(search.Text) ? active[section] : -1), Populate);
@@ -231,35 +272,58 @@ public static class SettingsPage
                 var matches = group.Rows.Where(row => (advanced || !row.Advanced) &&
                     (row.Label + " " + row.Help).IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0).ToArray();
                 if (matches.Length == 0) continue;
-                var heading = Text(group.Title.ToUpperInvariant());
-                if (framed) heading.FontSize = 11;
-                heading.Foreground = StylePack.Paint(style.Muted);
-                heading.Margin = new Thickness(0, 8, 0, 6);
-                body.Children.Add(heading);
+                void AddHeading(string caption)
+                {
+                    var heading = Text(caption.ToUpperInvariant());
+                    if (framed) heading.FontSize = 11;
+                    heading.Foreground = StylePack.Paint(style.Muted);
+                    heading.Margin = new Thickness(0, hub && groups.Count == 1 ? 4 : 8, 0, 6);
+                    body.Children.Add(heading);
+                }
+                AddHeading(group.Heading);
                 foreach (var row in matches)
                 {
+                    if (row.Heading != null) AddHeading(row.Heading);
                     var reset = WithTooltip(Button("↺", () => { row.Reset(); Refresh(); }), "Restore default");
                     var hint = Text(framed ? "default: " + (row.DefaultText switch
                     {
                         "True" => "on", "False" => "off", _ => row.DefaultText
                     }) : "Default: " + row.DefaultText);
+                    if (row.GameDefault != null) hint.Text += "\ngame: " + row.GameDefault;
                     hint.Foreground = StylePack.Paint(style.Muted);
                     var editor = row.Editor(UpdateEdits);
                     var line = FormRow(row.Label, Docked(editor, (Dock.Right, reset), (Dock.Right, hint)), 210);
                     if (framed)
                     {
-                        line.ColumnDefinitions[0].Width = new GridLength(0.46f, GridUnitType.Star);
-                        line.ColumnDefinitions[2].Width = new GridLength(0.54f, GridUnitType.Star);
+                        line.ColumnDefinitions[0].Width = new GridLength(sections[section].LabelFraction, GridUnitType.Star);
+                        line.ColumnDefinitions[2].Width = new GridLength(1 - sections[section].LabelFraction, GridUnitType.Star);
                         line.Margin = new Thickness(12, 3, 0, 3);
                         line.Background = StylePack.Paint(style.Card);
                         line.MouseEnter += (_, _) => line.Background = StylePack.Paint(0x343A42);
                         line.MouseLeave += (_, _) => line.Background = StylePack.Paint(style.Card);
-                        if (string.IsNullOrEmpty(help.Text)) help.Text = row.Label + " — " + row.Help;
                     }
+                    if ((framed || hub) && string.IsNullOrEmpty(help.Text)) help.Text = row.Label + " — " + row.Help;
                     line.MouseEnter += (_, _) => help.Text = row.Label + " — " + row.Help;
                     body.Children.Add(style.Apply(line));
                     if (framed)
                     {
+                        if (hub)
+                        {
+                            CompactEditor(editor, style);
+                            line.MinHeight = 24;
+                            if (editor is CheckBox check)
+                            {
+                                check.FontSize = 12;
+                                check.Foreground = StylePack.Paint(style.Muted);
+                                check.Template = style.HubCheck;
+                            }
+                            if (editor is ComboBox combo) combo.FontSize = 12;
+                            if (line.Children[0] is TextBlock label) label.FontSize = 13;
+                            hint.TextAlignment = TextAlignment.Right;
+                            reset.Height = 22;
+                            reset.MinHeight = 0;
+                            reset.Background = StylePack.Paint(0x393D40);
+                        }
                         hint.FontSize = 11;
                         hint.Margin = new Thickness(0, 0, 6, 0);
                         reset.Width = 25;
@@ -287,7 +351,7 @@ public static class SettingsPage
         var ok = Button("OK", () => { Save(); close?.Invoke(); }, true);
         if (framed)
         {
-            var moreButton = Button("Show all settings", () => { });
+            var moreButton = Button(advanced ? "Show fewer settings" : "Show all settings", () => { });
             moreButton.Click += (_, _) =>
             {
                 advanced = !advanced;
@@ -313,23 +377,43 @@ public static class SettingsPage
             legend.HorizontalAlignment = HorizontalAlignment.Right;
             var actions = Wrap(undo, moreButton, Button("Cancel", Cancel), Button("Apply", Save), ok);
             ok.Foreground = StylePack.Paint(style.Muted);
+            if (hub)
+            {
+                if (!rows.Any(r => r.Advanced)) moreButton.Visibility = Visibility.Collapsed;
+                frame.Height = 26;
+                search.MinHeight = 0;
+                search.Padding = new Thickness(6, 1);
+                for (int i = 0; i < actions.Children.Count; i++)
+                {
+                    if (actions.Children[i] is not Button action) continue;
+                    action.MinHeight = 0;
+                    action.Height = 26;
+                    action.Padding = new Thickness(6, 2);
+                    if (action == moreButton) continue;
+                    action.Width = action == undo ? 30 : 70;
+                    action.Background = StylePack.Paint(0x393D40);
+                    action.Foreground = StylePack.Paint(style.Muted);
+                }
+            }
             var controls = Docked(legend, (Dock.Left, frame), (Dock.Right, actions));
             help.Foreground = StylePack.Paint(0xC2C7CC);
-            help.FontSize = 13;
+            help.FontSize = hub ? 12 : 13;
             help.VerticalAlignment = VerticalAlignment.Top;
-            var pane = new Border { Child = Scroll(help), Height = 102, Padding = new Thickness(10),
+            var pane = new Border { Child = Scroll(help), Height = hub ? 108 : 102, Padding = new Thickness(10),
                 CornerRadius = new CornerRadius(3), Background = StylePack.Paint(0x22262C),
                 BorderBrush = StylePack.Paint(style.Line), BorderThickness = new Thickness(1),
                 Margin = new Thickness(0, 8, 0, 10) };
             var surface = new Border { Child = sections.Count > 1 ? Docked(scroll, (Dock.Top, groupBar)) : scroll,
                 Background = StylePack.Paint(style.Card), BorderBrush = StylePack.Paint(style.Line),
                 BorderThickness = new Thickness(1), Padding = new Thickness(12, 10) };
-            groupBar.Margin = new Thickness(0, 0, 0, 6);
+            groupBar.Margin = new Thickness(0, 0, 0, hub ? 10 : 6);
             var result = FillPanel("SettingsPage", 10, tabs, surface, Stack(pane, controls));
+            if (hub) result.Margin = new Thickness(13, 6, 13, 12);
             result.Background = StylePack.Paint(style.Canvas);
-            SelectSection(0);
+            SelectSection(section);
             return result;
         }
+        if (hub && !rows.Any(r => r.Advanced)) more.Visibility = Visibility.Collapsed;
         var footer = Stack(Card(help), Wrap(Text("Search "), search, more, Button("Cancel", Cancel),
             Button("Apply", Save), ok));
         var page = FillPanel("SettingsPage", 10, tabs, scroll, footer);
@@ -337,7 +421,7 @@ public static class SettingsPage
         ok.Foreground = StylePack.Paint(style.Accent);
         ok.Background = StylePack.Paint(style.Selected);
         page.Background = StylePack.Paint(style.PanelColor);
-        SelectSection(0);
+        SelectSection(section);
         return page;
     }
 }
