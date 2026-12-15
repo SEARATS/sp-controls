@@ -13,8 +13,46 @@ public static partial class NativeUi
     public static Brush TextBrush { get; } = new SolidColorBrush(Color.FromRgb(208, 210, 214));
     public const float DefaultTextPadding = 6;
 
+    public const float ControlHeight = 32;
+    public const float ControlGap = 8;
+    private const string LabelInset = "SP.Controls.LabelPadding";
+    private const string ControlInset = "SP.Controls.ControlPadding";
+    private static readonly Thickness DefaultControlPadding = new(12, 6);
+
+    /// <summary>Nested panels inherit the nearest spacing resources. Explicit control padding wins.</summary>
+    public static T WithSpacing<T>(T panel, float horizontal, float vertical = 6) where T : FrameworkElement
+    {
+        if (!float.IsFinite(horizontal) || horizontal < 0) throw new ArgumentOutOfRangeException(nameof(horizontal));
+        if (!float.IsFinite(vertical) || vertical < 0) throw new ArgumentOutOfRangeException(nameof(vertical));
+        panel.Resources[LabelInset] = new Thickness(horizontal, 0);
+        panel.Resources[ControlInset] = new Thickness(horizontal, vertical);
+        return panel;
+    }
+
+    private static void InheritPadding(FrameworkElement element, DependencyProperty property, string key, Thickness fallback)
+    {
+        element.SetValue(property, fallback);
+        // Wait for attachment so even controls created before their parent see its resources.
+        element.Loaded += (_, _) =>
+        {
+            if (fallback.Equals(element.GetValue(property)) && element.TryFindResource(key) is Thickness)
+                element.SetResourceReference(property, key);
+        };
+    }
+
+    private static T Spaced<T>(T control) where T : Control
+    {
+        InheritPadding(control, Control.PaddingProperty, ControlInset, DefaultControlPadding);
+        return control;
+    }
+
     // Keep the one-argument overload for compiled consumers and method groups.
-    public static TextBlock Text(string text) => Text(text, DefaultTextPadding);
+    public static TextBlock Text(string text)
+    {
+        var label = Text(text, DefaultTextPadding);
+        InheritPadding(label, TextBlock.PaddingProperty, LabelInset, label.Padding);
+        return label;
+    }
 
     /// <summary>Use zero when a surrounding card or cell already supplies its own inset.</summary>
     public static TextBlock Text(string text, float horizontalPadding) => new()
@@ -76,13 +114,13 @@ public static partial class NativeUi
     {
         var button = new Button
         {
-            Content = label, FontSize = 12, Padding = new Thickness(8, 7, 8, 7),
+            Content = label, FontSize = 12,
             Margin = new Thickness(2, 0, 2, 0), HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
         };
         if (primary) button.Foreground = new SolidColorBrush(Color.FromRgb(213, 168, 118));
         button.Click += (_, _) => action();
-        return button;
+        return Spaced(button);
     }
 
     public static GridViewColumn TextColumn(string header, string property, float width) =>

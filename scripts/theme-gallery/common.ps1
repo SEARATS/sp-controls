@@ -23,7 +23,7 @@ function Save-GalleryFrame([string]$name, [int]$width=1541, [int]$height=1126, [
       } else {
         # The two gutters must show the theme canvas, never native scrollbar tracks.
         $canvas = if ($name.StartsWith('alternative-')) { 'ff1e2126' } else { 'ff1e2022' }
-        if ($crop.GetPixel($crop.Width-7,130).Name -ne $canvas -or $crop.GetPixel(26,$crop.Height-7).Name -ne $canvas) {
+        if ($crop.GetPixel($crop.Width-7,130).Name -ne $canvas -or $crop.GetPixel(12,$crop.Height-7).Name -ne $canvas) {
           throw "Unexpected outer scrollbars or overlay in $name. Inspect $($shot.path)"
         }
         $frame = [Drawing.Bitmap]::new($crop,$width,$height)

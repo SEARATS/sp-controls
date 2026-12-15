@@ -96,10 +96,10 @@ public static partial class NativeUi
                 if (pack == StylePack.Vanilla)
                 {
                     bool active = i == index;
-                    buttons[i].Background = StylePack.Paint(active ? pack.PanelColor : pack.Field);
-                    buttons[i].Foreground = StylePack.Paint(active ? pack.Text : pack.Muted);
-                    buttons[i].BorderBrush = StylePack.Paint(active ? pack.Check : pack.Line);
-                    buttons[i].BorderThickness = active ? new Thickness(1, 2, 1, 0) : new Thickness(1);
+                    buttons[i].Background = StylePack.Paint(active ? 0x2B2D31 : pack.Field);
+                    buttons[i].Foreground = StylePack.Paint(active ? 0xD7D7D7 : pack.Muted);
+                    buttons[i].BorderBrush = StylePack.Paint(active ? pack.Accent : pack.Field);
+                    buttons[i].BorderThickness = new Thickness(0, 0, 0, 2);
                 }
                 else
                 {
@@ -227,8 +227,8 @@ public static class SettingsPage
         var memory = new ScrollMemory<(int, int)>(scroll);
         var help = Text("", 0);
         help.MinHeight = 42;
-        var search = WithTooltip(Entry(""), "Search settings");
-        search.Width = 160;
+        var search = WithTooltip(SearchBox(), "Search settings");
+        search.Width = 175;
         var sectionButtons = new List<Button>();
         var tabs = Stack();
         var undo = WithTooltip(Button("↶", () => { }), "Revert edits on this tab");
@@ -380,40 +380,30 @@ public static class SettingsPage
             var legend = Text("↺ = the default");
             legend.Foreground = StylePack.Paint(style.Muted);
             legend.HorizontalAlignment = HorizontalAlignment.Right;
-            var actions = Wrap(undo, moreButton, Button("Cancel", Cancel), Button("Apply", Save), ok);
-            ok.Foreground = StylePack.Paint(style.Muted);
-            if (hub)
+            var cancel = Button("Cancel", Cancel);
+            var apply = Button("Apply", Save);
+            undo.Width = ControlHeight;
+            undo.Padding = new Thickness(0);
+            if (hub && !rows.Any(r => r.Advanced)) moreButton.Visibility = Visibility.Collapsed;
+            foreach (var action in new[] {undo, cancel, apply, ok})
             {
-                if (!rows.Any(r => r.Advanced)) moreButton.Visibility = Visibility.Collapsed;
-                frame.Height = 26;
-                search.MinHeight = 0;
-                search.Padding = new Thickness(6, 1);
-                for (int i = 0; i < actions.Children.Count; i++)
-                {
-                    if (actions.Children[i] is not Button action) continue;
-                    action.MinHeight = 0;
-                    action.Height = 26;
-                    action.Padding = new Thickness(6, 2);
-                    if (action == moreButton) continue;
-                    action.Width = action == undo ? 30 : 70;
-                    action.Background = StylePack.Paint(0x393D40);
-                    action.Foreground = StylePack.Paint(style.Muted);
-                }
+                action.Background = StylePack.Paint(0x393D40);
+                action.Foreground = StylePack.Paint(style.Text);
             }
-            var controls = Docked(legend, (Dock.Left, frame), (Dock.Right, actions));
+            var controls = ActionFooter(frame, legend, undo, moreButton, cancel, apply, ok);
             help.Foreground = StylePack.Paint(0xC2C7CC);
             help.FontSize = hub ? 12 : 13;
             help.VerticalAlignment = VerticalAlignment.Top;
             var pane = new Border { Child = Scroll(help), Height = hub ? 108 : 102, Padding = new Thickness(10),
                 CornerRadius = new CornerRadius(3), Background = StylePack.Paint(0x22262C),
                 BorderBrush = StylePack.Paint(style.Line), BorderThickness = new Thickness(1),
-                Margin = new Thickness(0, 8, 0, 10) };
+                Margin = new Thickness(0, 8, 0, 0) };
             var surface = new Border { Child = sections.Count > 1 ? Docked(scroll, (Dock.Top, groupBar)) : scroll,
                 Background = StylePack.Paint(style.Card), BorderBrush = StylePack.Paint(style.Line),
                 BorderThickness = new Thickness(1), Padding = new Thickness(12, 10) };
             groupBar.Margin = new Thickness(0, 0, 0, hub ? 10 : 6);
             var result = FillPanel("SettingsPage", 10, tabs, surface, Stack(pane, controls));
-            if (hub) result.Margin = new Thickness(13, 6, 13, 12);
+            if (hub) result.Margin = new Thickness(13, 6, 13, 2);
             result.Background = StylePack.Paint(style.Canvas);
             SelectSection(section);
             return result;
@@ -421,10 +411,9 @@ public static class SettingsPage
         if (hub && !rows.Any(r => r.Advanced)) more.Visibility = Visibility.Collapsed;
         var actionsRow = ActionFooter(SearchField(search, style: style), more, Button("Cancel", Cancel),
             Button("Apply", Save), ok);
-        actionsRow.Margin = new Thickness(0, 8, 0, 0);
         var footer = Stack(Card(help), actionsRow);
         var page = FillPanel("SettingsPage", 10, tabs, scroll, footer);
-        if (hub) page.Margin = new Thickness(12, 8, 12, 12);
+        if (hub) page.Margin = new Thickness(12, 8, 12, 2);
         style.Apply(footer);
         ok.Foreground = StylePack.Paint(style.Accent);
         ok.Background = StylePack.Paint(style.Selected);
