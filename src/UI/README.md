@@ -89,7 +89,7 @@ layouts. `Split` uses a native draggable splitter. `Tree`/`Branch`, `List` and
 controls. `SyncSelection` replaces selector items and restores selection by key.
 `KeyedPanel<T>` reuses controls when rows move, preserving state such as expanded
 sections.
-`SearchBar` combines an entry with filters. `BrowseField` pairs a path entry with
+`SearchBar` combines an entry with filters. Use `SearchField(entry)` for a standalone search hint and `ActionFooter(leading, buttons)` for right-aligned actions. `BrowseField` pairs a path entry with
 a browse action; it does not read files or choose a dialog policy. `Stepper`
 positions decrement/value/increment controls, with a compact stacked-button
 layout for cells. `ExpandableDetails` pairs a summary with a caret and bounded

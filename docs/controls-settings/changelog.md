@@ -4,6 +4,8 @@ Merges add notes under `## Unreleased`; a release turns it into `## x.y.z - <dat
 
 ## Unreleased
 
+- Vanilla settings now group actions on the right. Search bars show an in-field hint until you enter text.
+
 - Added mod tab icons and initial page selection. Alternative settings support section-specific editor widths, compact controls and separate game defaults. Matched the comparison fixture to the published Workshop window sizes.
 
 - Added opt-in settings and status hubs for independent SP Controls providers, typed setting editors, a reusable help pane, per-tab scroll retention and an embedded movable frame. Captured four settings samples and the status view in both packs using the Sea Power encyclopedia. Existing AlternativeBase providers require explicit integration.

@@ -360,16 +360,9 @@ public static class SettingsPage
             };
             moreButton.Background = StylePack.Paint(style.Selected);
             moreButton.Foreground = StylePack.Paint(style.Accent);
-            var hint = Text("Search…");
-            hint.Foreground = StylePack.Paint(style.Muted);
-            hint.IsHitTestVisible = false;
-            hint.Margin = new Thickness(8, 0, 0, 0);
-            search.TextChanged += (_, _) => hint.Visibility = search.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             search.Width = float.NaN;
             search.Background = StylePack.Paint(style.Field);
-            var field = new Grid();
-            field.Children.Add(search);
-            field.Children.Add(hint);
+            var field = SearchField(search, style: style);
             var frame = new Border { Child = field, BorderBrush = StylePack.Paint(style.Muted),
                 BorderThickness = new Thickness(1), Width = 175 };
             var legend = Text("↺ = the default   ");
@@ -414,7 +407,7 @@ public static class SettingsPage
             return result;
         }
         if (hub && !rows.Any(r => r.Advanced)) more.Visibility = Visibility.Collapsed;
-        var footer = Stack(Card(help), Wrap(Text("Search "), search, more, Button("Cancel", Cancel),
+        var footer = Stack(Card(help), ActionFooter(SearchField(search, style: style), more, Button("Cancel", Cancel),
             Button("Apply", Save), ok));
         var page = FillPanel("SettingsPage", 10, tabs, scroll, footer);
         style.Apply(footer);

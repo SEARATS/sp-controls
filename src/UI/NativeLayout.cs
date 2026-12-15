@@ -180,12 +180,36 @@ public static partial class NativeUi
         return panel;
     }
 
+    // Keep the hint outside TextBox.Text so it never participates in filtering.
+    public static Grid SearchField(TextBox search, string placeholder = "Search…", StylePack? style = null)
+    {
+        var hint = Text(placeholder);
+        hint.Foreground = StylePack.Paint((style ?? StylePack.Vanilla).Muted);
+        hint.IsHitTestVisible = false;
+        hint.Margin = new Thickness(8, 0, 0, 0);
+        void UpdateHint() => hint.Visibility = string.IsNullOrEmpty(search.Text)
+            ? Visibility.Visible : Visibility.Collapsed;
+        UpdateHint();
+        search.TextChanged += (_, _) => UpdateHint();
+        var field = new Grid();
+        field.Children.Add(search);
+        field.Children.Add(hint);
+        return field;
+    }
+
+    public static DockPanel ActionFooter(FrameworkElement leading, params FrameworkElement[] buttons)
+    {
+        var actions = Wrap(buttons);
+        actions.HorizontalAlignment = HorizontalAlignment.Right;
+        return Docked(actions, (Dock.Left, leading));
+    }
+
     public static Grid SearchBar(TextBox search, params FrameworkElement[] filters)
     {
         var grid = new Grid();
         grid.RowDefinitions.Add(new() { Height = GridLength.Auto });
         grid.RowDefinitions.Add(new() { Height = GridLength.Auto });
-        grid.Children.Add(search);
+        grid.Children.Add(SearchField(search));
         var options = Wrap(filters);
         options.Margin = new Thickness(0, 5, 0, 5);
         Grid.SetRow(options, 1);
