@@ -96,10 +96,8 @@ public static partial class NativeUi
                 if (pack == StylePack.Vanilla)
                 {
                     bool active = i == index;
-                    buttons[i].Background = StylePack.Paint(active ? 0x2B2D31 : pack.Field);
+                    buttons[i].Background = StylePack.Paint(active ? pack.PanelColor : pack.Field);
                     buttons[i].Foreground = StylePack.Paint(active ? 0xD7D7D7 : pack.Muted);
-                    buttons[i].BorderBrush = StylePack.Paint(active ? pack.Accent : pack.Field);
-                    buttons[i].BorderThickness = new Thickness(0, 0, 0, 2);
                 }
                 else
                 {
@@ -149,7 +147,10 @@ public static partial class NativeUi
         }
         view.SizeChanged += (_, _) => Layout();
         view.Loaded += (_, _) => Layout();
-        return Docked(view, (Dock.Left, left), (Dock.Right, right));
+        var row = Docked(view, (Dock.Left, left), (Dock.Right, right));
+        if (pack != StylePack.Vanilla) return row;
+        var seam = new Border { Height = 1, Background = StylePack.Paint(0x3F4147) };
+        return Docked(row, (Dock.Bottom, seam));
     }
 }
 
@@ -412,8 +413,8 @@ public static class SettingsPage
         var actionsRow = ActionFooter(SearchField(search, style: style), more, Button("Cancel", Cancel),
             Button("Apply", Save), ok);
         var footer = Stack(Card(help), actionsRow);
-        var page = FillPanel("SettingsPage", 10, tabs, scroll, footer);
-        if (hub) page.Margin = new Thickness(12, 8, 12, 2);
+        var page = FillPanel("SettingsPage", 0, tabs, scroll, footer);
+        page.Margin = hub ? new Thickness(12, 0, 12, 2) : new Thickness(10, 0, 10, 10);
         style.Apply(footer);
         ok.Foreground = StylePack.Paint(style.Accent);
         ok.Background = StylePack.Paint(style.Selected);

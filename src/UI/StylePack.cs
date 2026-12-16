@@ -48,12 +48,9 @@ public sealed partial class StylePack
                              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="Button">
               <Border Background="{TemplateBinding Background}" BorderThickness="1,1,1,0"
                       BorderBrush="#3F4147" CornerRadius="3,3,0,0">
-                <Grid>
-                  <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
-                  <TextBlock x:Name="Title" Text="{TemplateBinding Content}" Margin="{TemplateBinding Padding}"
-                             Foreground="{TemplateBinding Foreground}" FontSize="{TemplateBinding FontSize}"
-                             VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                </Grid>
+                <TextBlock x:Name="Title" Text="{TemplateBinding Content}" Margin="{TemplateBinding Padding}"
+                         Foreground="{TemplateBinding Foreground}" FontSize="{TemplateBinding FontSize}"
+                         VerticalAlignment="Center" HorizontalAlignment="Center"/>
               </Border>
               <ControlTemplate.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">

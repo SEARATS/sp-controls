@@ -221,10 +221,14 @@ header #page{min-width:165px}
 #browser.alt #body .settings .form:has(.stepping,select){height:36px}
 header{position:sticky;top:0;z-index:1}
 
-#browser:not(.alt) nav,#browser:not(.alt) .tabbar{gap:3px}
-#browser:not(.alt) nav button,#browser:not(.alt) #body .settings .tabbar button{background:#232527;border:1px solid #424548;border-radius:3px 3px 0 0;color:#aeb4bb;padding:0 12px;height:32px}
-#browser:not(.alt) nav .on,#browser:not(.alt) #body .settings .tabbar button.active{background:#2b2d31;box-shadow:inset 0 -2px #d5a876;border-bottom:0;color:#d7d7d7}
-#browser:not(.alt) :is(nav,.tabbar) button:hover{color:#d7d7d7}
+#browser:not(.alt){background:var(--panel)}
+#browser:not(.alt) nav,#browser:not(.alt) .tabbar{gap:3px;align-items:flex-end;border-bottom:1px solid #3f4147}
+#browser:not(.alt) #body,#browser:not(.alt) #body .settings{margin-top:0}
+#browser:not(.alt) #body .settings .tabbar{margin-bottom:0;gap:4px}
+#browser:not(.alt) #body .settings h4{margin:8px 0 6px}
+#browser:not(.alt) nav button,#browser:not(.alt) #body .settings .tabbar button{background:#232527;border:1px solid #3f4147;border-bottom:0;border-radius:3px 3px 0 0;color:#aeb4bb;padding:0 12px;height:32px}
+#browser:not(.alt) nav .on,#browser:not(.alt) #body .settings .tabbar button.active{background:var(--panel);border-bottom:0;color:#d7d7d7}
+#browser:not(.alt) :is(nav,.tabbar) button:hover{color:#d7d7d7;filter:none}
 #browser:not(.alt) input::placeholder{color:#989fa7;opacity:1}
 #body .form>span:first-child,#body .settings h4{box-sizing:border-box;padding-inline:6px}
 #browser:not(.alt) #body .settings .tabbar button{font-size:12px;padding-inline:8px}

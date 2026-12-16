@@ -45,6 +45,15 @@ if (location.search === '?test') (async () => {
     assert($('.row select'),'dropdown');
     reset();
     choose('Settings','Vanilla');
+    const panel = getComputedStyle($('.sim')).backgroundColor;
+    for(const selector of ['.strip','.subtabs']){
+      const bar = $(selector);
+      const activeTab = getComputedStyle(bar.querySelector('button.on'));
+      assert(activeTab.backgroundColor === panel && activeTab.boxShadow === 'none',selector+' selection');
+      assert(activeTab.color !== getComputedStyle(bar.querySelector('button:not(.on)')).color,selector+' contrast');
+      assert(activeTab.borderTopColor === getComputedStyle(bar).borderBottomColor && getComputedStyle(bar).borderBottomWidth === '1px',selector+' divider');
+    }
+    assert($('.strip').getBoundingClientRect().bottom === $('.subtabs').getBoundingClientRect().top,'joined tabs');
     document.title = 'PASS';
     document.querySelector('header span').textContent = 'PASS · browser checks';
   } catch(error) {
