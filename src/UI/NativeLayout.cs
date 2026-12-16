@@ -107,11 +107,8 @@ public static partial class NativeUi
                              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="TabItem">
                 <Border x:Name="Face" Background="#232528" BorderBrush="#3F4147" BorderThickness="1,1,1,0"
                         CornerRadius="3,3,0,0" Margin="0,2,2,0" MinHeight="32">
-                    <Grid>
-                        <Border x:Name="Accent" Height="2" VerticalAlignment="Bottom" Background="Transparent"/>
-                        <TextBlock x:Name="Title" Text="{TemplateBinding Header}" Foreground="#AEB4BB"
-                                   Margin="12,6,12,6" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                    </Grid>
+                    <TextBlock x:Name="Title" Text="{TemplateBinding Header}" Foreground="#AEB4BB"
+                               Margin="12,6,12,6" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                 </Border>
                 <ControlTemplate.Triggers>
                     <Trigger Property="IsMouseOver" Value="True">
@@ -119,8 +116,7 @@ public static partial class NativeUi
                         <Setter TargetName="Title" Property="Foreground" Value="#F1F2F3"/>
                     </Trigger>
                     <Trigger Property="IsSelected" Value="True">
-                        <Setter TargetName="Face" Property="Background" Value="#2B2D31"/>
-                        <Setter TargetName="Accent" Property="Background" Value="#D5A876"/>
+                        <Setter TargetName="Face" Property="Background" Value="#2A2C2F"/>
                         <Setter TargetName="Title" Property="Foreground" Value="#D7D7D7"/>
                     </Trigger>
                     <Trigger Property="IsKeyboardFocused" Value="True">

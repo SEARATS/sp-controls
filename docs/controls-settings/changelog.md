@@ -4,6 +4,8 @@ Merges add notes under `## Unreleased`; a release turns it into `## x.y.z - <dat
 
 ## Unreleased
 
+- Vanilla tabs now meet the settings panel at a thin divider. Brighter text and the panel background mark the selection. Verified both themes in the Sea Power encyclopedia and checked the Vanilla tab join in Chrome.
+
 - Vanilla settings now group actions on the right. Search bars show an in-field hint until you enter text.
 
 - Added mod tab icons and initial page selection. Alternative settings support section-specific editor widths, compact controls and separate game defaults. Matched the comparison fixture to the published Workshop window sizes.
