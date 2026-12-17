@@ -4,6 +4,11 @@ Merges add notes under `## Unreleased`; a release turns it into `## x.y.z - <dat
 
 ## Unreleased
 
+## 0.4.0 - 2026-12-16
+
+- Mods can register actions in the native main menu alongside Mod Manager. Buttons show progress while an action runs.
+- Includes SP.Controls.UI 0.3.0 and SP.Controls.Settings 0.4.0 as separate source packages.
+
 - Vanilla tabs now meet the settings panel at a thin divider. Brighter text and the panel background mark the selection. Verified both themes in the Sea Power encyclopedia and checked the Vanilla tab join in Chrome.
 
 - Vanilla settings now group actions on the right. Search bars show an in-field hint until you enter text.
