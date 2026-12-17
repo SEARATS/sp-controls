@@ -283,7 +283,8 @@ public static class GameplaySettings
         while (index < tabs.Items.Count && tabs.Items[index] is TabItem item
             && string.CompareOrdinal(item.Header?.ToString(), title) < 0) index++;
         host.Children.Insert(index + 1, page);
-        var tab = new TabItem { Header = title, Tag = settings.Id };
+        var tab = Tab(title);
+        tab.Tag = settings.Id;
         tabs.Items.Insert(index, tab);
         Apply.GetOrCreateValue(view).Add((Validate, Save));
 
