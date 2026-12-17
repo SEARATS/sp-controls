@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Controls · Noesis comparison</title>
+<link rel="stylesheet" href="gallery.css">
+<header>
+<a href="index.html">‹ Preview</a>
+<select id="page" aria-label="Gallery page"></select>
+<select id="theme" aria-label="Theme"><option>Vanilla</option><option>Alternative</option></select>
+<select id="mode" aria-label="View"><option>Browser</option><option>Game</option><option>Overlay</option><option>Difference</option><option>Side by side</option></select>
+<select id="zoom" aria-label="Magnification"><option value="0">Fit</option><option value="1">Actual pixels</option><option value="2">200%</option></select>
+<input type="range" id="mix" value="50" aria-label="Game opacity">
+<span id="notice"></span>
+</header>
+<main><section><div id="browser"><div id="title">Controls<span>Χ</span></div><nav></nav><div id="body"></div></div><img id="game" alt="Sea Power CLI reference"></section></main>
+<script src="packs.js"></script><script src="catalog.js"></script><script>function registerTheme(name,colors){packs[name]=colors}</script><script src="alternative.js"></script><script src="gallery.js"></script>
+</html>

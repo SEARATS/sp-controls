@@ -7,3 +7,4 @@ artifacts/
 *.suo
 Thumbs.db
 [Dd]esktop.ini
+/preview/captures/

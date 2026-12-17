@@ -4,6 +4,18 @@ Merges add notes under `## Unreleased`; a release turns it into `## x.y.z - <dat
 
 ## Unreleased
 
+- Vanilla tabs now meet the settings panel at a thin divider. Brighter text and the panel background mark the selection. Verified both themes in the Sea Power encyclopedia and checked the Vanilla tab join in Chrome.
+
+- Vanilla settings now group actions on the right. Search bars show an in-field hint until you enter text.
+
+- Added mod tab icons and initial page selection. Alternative settings support section-specific editor widths, compact controls and separate game defaults. Matched the comparison fixture to the published Workshop window sizes.
+
+- Added opt-in settings and status hubs for independent SP Controls providers, typed setting editors, a reusable help pane, per-tab scroll retention and an embedded movable frame. Captured four settings samples and the status view in both packs using the Sea Power encyclopedia. Existing AlternativeBase providers require explicit integration.
+
+- Alternative settings now use raised tabs, outlined subtabs, aligned editors, a persistent help pane and per-section undo. The gallery supports native-size and 200% inspection. Checked the updated settings in Sea Power, compared 20 browser and CLI frames, and tested undo in the browser. Vanilla remains the default.
+
+- Added Vanilla-first UI styling and an optional Alternative theme (`SPControlsAlternativeTheme=true`), staged settings pages and an offline browser gallery with palette export. Existing callers keep native styling. Verified both build configurations and captured the gallery in Sea Power 0.9.3-261116 on Windows. Added browser comparison modes for 20 local reference frames.
+
 - Added a labeled disclosure toggle for expandable rows and sections. Tables can toggle a summary from any cell, align numeric columns to the right, and center cells within multi-line rows.
 
 Nothing has been released under this process yet; the notes below were written under the numbers they were planned for.
