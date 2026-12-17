@@ -32,7 +32,7 @@ internal static class UiGallery
         var surface = Branch("Surface combatants", null, Branch("Cruisers"), Branch("Destroyers"), Branch("Frigates"));
         surface.IsExpanded = true;
         var tree = Tree(surface, Branch("Submarines", null, Branch("Attack boats")), Branch("Aircraft"));
-        var library = Stack(SearchBar(Entry("Search units"), Check("Available", true), Check("Allied", false)), tree);
+        var library = Stack(SearchBar(SearchBox("Search units…"), Check("Available", true), Check("Allied", false)), tree);
         OpenPanel("Asset browser", "AssetBrowser", library, 557, 252, 310, 174);
 
         var meter = new SegmentedProgress("SharedIconSignal", 3);

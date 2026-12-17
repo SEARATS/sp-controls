@@ -18,7 +18,7 @@ public static partial class NativeUi
     private static readonly Lazy<ControlTemplate> DisclosureFace = new(() => FromXaml<ControlTemplate>("""
         <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" TargetType="ToggleButton">
           <Border Background="Transparent" Padding="0,0">
-            <TextBlock Text="{TemplateBinding Content}" Foreground="#E4E6E8" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            <TextBlock Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold" VerticalAlignment="Center"/>
           </Border>
         </ControlTemplate>
         """));
@@ -27,7 +27,7 @@ public static partial class NativeUi
     public static ToggleButton Disclosure(string label, bool expanded, Action<bool> changed)
     {
         string Caption(bool open) => (open ? "▾ " : "▸ ") + label;
-        var toggle = new ToggleButton { Content = Caption(expanded), IsChecked = expanded, Template = DisclosureFace.Value };
+        var toggle = new ToggleButton { Content = Caption(expanded), Foreground = StylePack.Paint(0xE4E6E8), IsChecked = expanded, Template = DisclosureFace.Value };
         void SetExpanded(bool open)
         {
             toggle.Content = Caption(open);
@@ -117,16 +117,23 @@ public static partial class NativeUi
         return picker.Control;
     }
 
+    public static TextBox SearchBox(string placeholder = "Search…", Action<string>? changed = null)
+    {
+        var box = Entry("", changed);
+        box.Placeholder = placeholder;
+        return box;
+    }
+
     public static TextBox Entry(string text, Action<string>? changed = null, bool multiline = false)
     {
         var box = new TextBox
         {
-            Text = text, Foreground = TextBrush, MinHeight = 30, AcceptsReturn = multiline,
+            Text = text, Foreground = TextBrush, MinHeight = ControlHeight, AcceptsReturn = multiline,
             TextWrapping = multiline ? TextWrapping.Wrap : TextWrapping.NoWrap,
             VerticalContentAlignment = multiline ? VerticalAlignment.Top : VerticalAlignment.Center,
         };
         box.TextChanged += (_, _) => changed?.Invoke(box.Text);
-        return box;
+        return Spaced(box);
     }
 
     // Callers that validate the whole form can keep invalid text visible until it is corrected.
