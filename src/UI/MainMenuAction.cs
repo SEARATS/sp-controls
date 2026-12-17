@@ -62,12 +62,27 @@ public sealed class MainMenuAction : MonoBehaviour
         Refresh();
     }
 
+    private static StackPanel? FindMenu(DependencyObject node)
+    {
+        // Match the vertical list structurally so translated labels and UI scale don't matter.
+        if (node is StackPanel stack && stack.Orientation == Orientation.Vertical)
+        {
+            int count = 0;
+            foreach (var child in stack.Children)
+                if (child is Button && ++count >= 5) return stack;
+        }
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
+            if (FindMenu(VisualTreeHelper.GetChild(node, i)) is { } found) return found;
+        return null;
+    }
+
     private void Attach(Grid root)
     {
-        // The library is source-linked, so share one panel across plugin assemblies by name.
-        StackPanel? panel = null;
+        var panel = FindMenu(root);
+        bool native = panel != null;
+        // Fallback for a replaced menu. Share one panel across source-linked plugins by name.
         foreach (var child in root.Children)
-            if (child is StackPanel candidate && candidate.Name == PanelName) panel = candidate;
+            if (panel == null && child is StackPanel candidate && candidate.Name == PanelName) panel = candidate;
         if (panel == null)
         {
             panel = new StackPanel
@@ -83,12 +98,7 @@ public sealed class MainMenuAction : MonoBehaviour
         }
         if (button == null)
         {
-            button = new Button
-            {
-                Name = id,
-                Padding = new Thickness(16, 7, 16, 7),
-                Margin = new Thickness(0, 0, 0, 6)
-            };
+            button = new Button { Name = id };
             button.Click += (_, _) =>
             {
                 if (pending != null) return;
@@ -99,7 +109,33 @@ public sealed class MainMenuAction : MonoBehaviour
             };
         }
         if (button.Parent is Panel previous) previous.Children.Remove(button);
-        panel.Children.Add(button);
+        if (native)
+        {
+            // Copy the regular menu styling, never the command or data bindings.
+            int index = panel.Children.Count;
+            int seen = 0;
+            for (int i = panel.Children.Count - 1; i >= 0; i--)
+            {
+                if (panel.Children[i] is not Button sample || ++seen != 3) continue;
+                index = i + 1; // Between Mod Manager and Credits.
+                button.Style = sample.Style;
+                button.FontSize = sample.FontSize;
+                button.FontFamily = sample.FontFamily;
+                button.HorizontalAlignment = sample.HorizontalAlignment;
+                button.HorizontalContentAlignment = sample.HorizontalContentAlignment;
+                button.Padding = sample.Padding;
+                button.Margin = sample.Margin;
+                break;
+            }
+            panel.Children.Insert(index, button);
+        }
+        else
+        {
+            button.FontSize = 20;
+            button.Padding = new Thickness(16, 7, 16, 7);
+            button.Margin = new Thickness(0, 0, 0, 6);
+            panel.Children.Add(button);
+        }
         Refresh();
         Debug.Log($"[{id}] Attached {label} to the main menu.");
     }
