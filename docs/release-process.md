@@ -27,6 +27,7 @@ One release owner runs it on their own PC, start to finish.
 | 4 | Checks | build against the game's current main branch; every member the DLL uses still exists there; every program file through VirusTotal |
 | 5 | Test round | in the test VM, when code changed since the last tested build; findings fixed, back to step 2 with the same number |
 | 6 | Ship together | Workshop upload of `artifacts/workshop/ControlsAndSettings` from the tag, and the GitHub release of the same tag (DLL + packages attached, notes from the change notes) |
+| 6b | Virus scan on GitHub | the *Virus scan* workflow checks every file of the release; if one is flagged or has no result, the release becomes a draft again |
 | 7 | Tell people | the release owner posts; mod authors who depend on it hear about breaking changes first |
 
 ## Which number
